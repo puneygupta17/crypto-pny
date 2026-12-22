@@ -15,4 +15,4 @@ The virtual environment lives on the Mac, not the pendrive.
 Expected: all tests pass.
 
 ## Next
-Schema tests and the repository layer (addrintel/storage/repository.py).
+Import service and manual CSV adapter.

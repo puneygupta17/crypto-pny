@@ -48,9 +48,10 @@ lookup under 1 s at 1 million addresses; secrets never in Git; check each source
 6. Lookup, list, export   7. Contract detection
 
 ## Where we are
-- Steps 1 and 2 done on the Mac (22 Dec 2026): venv at ~/.venvs/addrintel, Git, check_address with tests.
-- Claude wrote check_address at my request; the "let me try first" rule still applies unless I say otherwise.
-- Next: step 3, the schema and addrintel/storage/repository.py.
+- Steps 1-3 done on the Mac: venv at ~/.venvs/addrintel, Git, check_address, storage/repository.py, all with tests.
+- Claude wrote steps 2 and 3 at my request; the "let me try first" rule still applies unless I say otherwise.
+- Next: step 4, ingest with the manual CSV adapter (services/ingest, sources/).
+- Pending: push to the GitHub repo I created (URL and visibility not yet given).
 
 ## Open questions
 - Which source provides exchange labels?
