@@ -1,0 +1,14 @@
+# data and secrets never go into history
+data/*
+!data/.gitkeep
+.env
+
+# generated files
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# macOS clutter (._ files appear on pendrives)
+.DS_Store
+._*
