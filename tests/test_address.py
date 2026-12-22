@@ -16,8 +16,8 @@ from addrintel.domain.address import check_address
         ("0x5AAEB6053F3E94C9B9A09F33669435E7EF1BEAED", "no_checksum"),
         ("0x" + "1" * 40, "no_checksum"),
         # EIP-55 lists these as correct checksums that happen to use one case.
-        # We still answer no_checksum: the case could not reveal a typing error
-        # reliably enough to tell them apart from unchecksummed input.
+        # We still answer no_checksum: from the text alone we cannot tell them
+        # apart from addresses where nobody applied a checksum.
         ("0x52908400098527886E0F7030069857D2E4169EE7", "no_checksum"),
         ("0xde709f2102306220921060314715629080e2fb77", "no_checksum"),
         # One letter's case changed
