@@ -48,9 +48,9 @@ lookup under 1 s at 1 million addresses; secrets never in Git; check each source
 6. Lookup, list, export   7. Contract detection
 
 ## Where we are
-- Skeleton created. In a Linux sandbox: 2 tests passed, 4 expected failures (xfail).
-- Not yet confirmed on the Mac: virtual environment, pytest, git init and first commit (see README.md).
-- Next exercise: write check_address in addrintel/domain/address.py, then remove the xfail marker.
+- Steps 1 and 2 done on the Mac (22 Dec 2026): venv at ~/.venvs/addrintel, Git, check_address with tests.
+- Claude wrote check_address at my request; the "let me try first" rule still applies unless I say otherwise.
+- Next: step 3, the schema and addrintel/storage/repository.py.
 
 ## Open questions
 - Which source provides exchange labels?

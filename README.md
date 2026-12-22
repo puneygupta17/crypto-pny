@@ -12,14 +12,7 @@ The virtual environment lives on the Mac, not the pendrive.
     python -m pip install -e ".[dev]"
     pytest
 
-Expected: 2 passed, 4 xfailed (the validator is not written yet).
-
-## First commit
-    git init
-    git status                   # read this before adding
-    git add .
-    git commit -m "Set up project skeleton"
+Expected: all tests pass.
 
 ## Next
-Write check_address in addrintel/domain/address.py,
-then delete the xfail marker in tests/test_address.py.
+Schema tests and the repository layer (addrintel/storage/repository.py).
