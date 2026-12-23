@@ -1,0 +1,7 @@
+[
+  {"address": "0x1111111111111111111111111111111111111111", "comment": "made-up fake sale", "date": "2018-01-01"},
+  {"address": "0x1111111111111111111111111111111111111111", "comment": "made-up second report", "date": "2018-02-01"},
+  {"address": "0x2222222222222222222222222222222222222222", "comment": "", "date": ""},
+  {"address": "not-an-address", "comment": "bad", "date": ""},
+  {"comment": "no address"}
+]

@@ -1,0 +1,27 @@
+<?xml version="1.0" standalone="yes"?>
+<!-- Made-up data in the shape of the OFAC SDN.XML file. -->
+<sdnList xmlns="https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/XML">
+  <sdnEntry>
+    <uid>100</uid>
+    <lastName>EXAMPLE ENTITY</lastName>
+    <programList><program>TEST1</program></programList>
+    <idList>
+      <id><idType>Digital Currency Address - ETH</idType><idNumber>0x1111111111111111111111111111111111111111</idNumber></id>
+      <id><idType>Digital Currency Address - USDT</idType><idNumber>0x1111111111111111111111111111111111111111</idNumber></id>
+      <id><idType>Digital Currency Address - USDC</idType><idNumber>0x2222222222222222222222222222222222222222</idNumber></id>
+      <id><idType>Digital Currency Address - USDT</idType><idNumber>TMadeUpTronAddress111111111111111</idNumber></id>
+      <id><idType>Digital Currency Address - BSC</idType><idNumber>0x3333333333333333333333333333333333333333</idNumber></id>
+      <id><idType>Digital Currency Address - XBT</idType><idNumber>1MadeUpBitcoinAddress11111111111</idNumber></id>
+      <id><idType>Digital Currency Address - NEWCOIN</idType><idNumber>0x4444444444444444444444444444444444444444</idNumber></id>
+      <id><idType>Passport</idType><idNumber>X000000</idNumber></id>
+    </idList>
+  </sdnEntry>
+  <sdnEntry>
+    <uid>200</uid>
+    <programList><program>TEST2</program></programList>
+    <idList>
+      <id><idType>Digital Currency Address - ETH</idType><idNumber>0x1111111111111111111111111111111111111111</idNumber></id>
+      <id><idType>Digital Currency Address - ETH</idType><idNumber>0x1234</idNumber></id>
+    </idList>
+  </sdnEntry>
+</sdnList>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Add addresses</h1>
+{% if error %}<div class="box error">{{ error }}</div>{% endif %}
+{% if report %}
+  <div class="box {{ '' if report.status == 'succeeded' else 'error' }}">
+    {{ report.added }} added, {{ report.unchanged }} updated, {{ report.rejected|length }} rejected
+    {% for number, value, reason in report.rejected %}<br>Entry {{ number }}: <code>{{ value }}</code>: {{ reason }}{% endfor %}
+  </div>
+{% endif %}
+<form class="stack" action="/add" method="post">
+  <input type="hidden" name="token" value="{{ form_token() }}">
+  <label for="addresses">Addresses, one per line</label>
+  <textarea id="addresses" name="addresses" rows="6" spellcheck="false" required>{{ form['addresses'] }}</textarea>
+  <label for="category">Category</label>
+  <select id="category" name="category" required>
+    <option value="">Choose one</option>
+    {% for c in categories %}<option {{ 'selected' if form['category'] == c }}>{{ c }}</option>{% endfor %}
+  </select>
+  <label for="confidence">Confidence</label>
+  <select id="confidence" name="confidence">
+    {% for c in confidences %}<option {{ 'selected' if form['confidence'] == c }}>{{ c }}</option>{% endfor %}
+  </select>
+  <label for="source_ref">Reference (where did you learn this?)</label>
+  <input id="source_ref" name="source_ref" value="{{ form['source_ref'] }}" required>
+  <label for="note">Note (optional)</label>
+  <input id="note" name="note" value="{{ form['note'] }}">
+  <button>Save</button>
+</form>
+{% endblock %}
