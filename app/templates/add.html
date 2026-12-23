@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Add addresses · addrintel{% endblock %}
 {% block content %}
+<div class="narrow">
+<div class="center">
 <h1>Add addresses</h1>
-<p>Make the same claim about one or many addresses. For different claims, <a href="/upload">upload a CSV file</a>.</p>
+<p class="lead">Make one claim about one or many addresses.</p>
+<div class="switch"><a href="/add" aria-current="true">Type or paste</a><a href="/upload">CSV file</a></div>
+</div>
 {% if error %}<div class="box error" role="alert">{{ error }}</div>{% endif %}
 {% if report %}
   <div class="box {{ '' if report.status == 'succeeded' else 'error' }}">
@@ -17,16 +21,17 @@
   <label for="category">Category</label>
   <select id="category" name="category" required>
     <option value="">Choose one</option>
-    {% for c in categories %}<option {{ 'selected' if form['category'] == c }}>{{ c }}</option>{% endfor %}
+    {% for c in categories %}<option value="{{ c }}" {{ 'selected' if form['category'] == c }}>{{ c|capitalize }}</option>{% endfor %}
   </select>
   <label for="confidence">Confidence</label>
   <select id="confidence" name="confidence">
-    {% for c in confidences %}<option {{ 'selected' if form['confidence'] == c }}>{{ c }}</option>{% endfor %}
+    {% for c in confidences %}<option value="{{ c }}" {{ 'selected' if form['confidence'] == c }}>{{ c|capitalize }}</option>{% endfor %}
   </select>
-  <label for="source_ref">Reference (where did you learn this?)</label>
-  <input id="source_ref" name="source_ref" value="{{ form['source_ref'] }}" required>
+  <label for="source_ref">Where did you learn this?</label>
+  <input id="source_ref" placeholder="A link or document" name="source_ref" value="{{ form['source_ref'] }}" required>
   <label for="note">Note (optional)</label>
   <input id="note" name="note" value="{{ form['note'] }}">
   <button>Save</button>
 </form>
+</div>
 {% endblock %}

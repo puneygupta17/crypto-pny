@@ -2,14 +2,14 @@
 {% block title %}{{ name }} · addrintel{% endblock %}
 {% block content %}
 <h1>{{ name|capitalize }} addresses</h1>
-<p><a href="/category/{{ name }}.csv">Download all as CSV</a> · <a href="/addresses?category={{ name }}">Search and filter</a></p>
+<p class="lead"><a href="/category/{{ name }}.csv">Download all as CSV</a> · <a href="/addresses?category={{ name }}">Search and filter</a></p>
 {% if rows %}
-<div class="scroll" tabindex="0" role="region" aria-label="Claims"><table>
+<div class="scroll claims" tabindex="0" role="region" aria-label="Claims"><table>
   <tr><th>Address</th><th>Confidence</th><th>Source</th><th>Reference</th></tr>
   {% for row in rows %}
   <tr>
     <td><a href="/lookup?address={{ row['address'] }}"><code>{{ row['address'] }}</code></a></td>
-    <td>{{ row['confidence'] }}</td><td>{{ row['source'] }}</td><td>{{ row['source_ref'] }}</td>
+    <td data-label="Confidence">{{ row['confidence']|capitalize }}</td><td data-label="Source">{{ row['source']|source }}</td><td>{{ row['source_ref'] }}</td>
   </tr>
   {% endfor %}
 </table></div>

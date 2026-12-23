@@ -2,17 +2,17 @@
 {% block title %}Lookup · addrintel{% endblock %}
 {% macro claim_card(claim, address) %}
 <article class="box claim{{ ' old' if claim['withdrawn_at'] }}">
-  <header>
+  <header class="card-head">
     <span class="tag {{ claim['category'] }}">{{ claim['category'] }}</span>
-    <span>{{ claim['confidence'] }} confidence</span>
-    {% if claim['withdrawn_at'] %}<span class="muted">withdrawn {{ claim['withdrawn_at'] }} UTC</span>{% endif %}
+    <strong>{{ claim['source']|source }}</strong>
+    <span class="muted">{{ claim['confidence']|capitalize }} confidence</span>
+    {% if claim['withdrawn_at'] %}<span class="muted">withdrawn {{ claim['withdrawn_at']|when }} UTC</span>{% endif %}
   </header>
-  <dl>
-    <dt>Source</dt><dd>{{ claim['source'] }}</dd>
+  <dl class="facts">
     <dt>Reference</dt><dd>{{ claim['source_ref'] }}</dd>
     {% if claim['note'] %}<dt>Note</dt><dd>{{ claim['note'] }}</dd>{% endif %}
-    <dt>First seen</dt><dd>{{ claim['first_seen'] }} UTC</dd>
-    <dt>Last seen</dt><dd>{{ claim['last_seen'] }} UTC</dd>
+    <dt>First seen</dt><dd>{{ claim['first_seen']|when }} UTC</dd>
+    <dt>Last seen</dt><dd>{{ claim['last_seen']|when }} UTC</dd>
   </dl>
   {% if claim['source'] == 'website' and not claim['withdrawn_at'] %}
   <form action="/withdraw/{{ claim['id'] }}" method="post">
@@ -24,28 +24,29 @@
 </article>
 {% endmacro %}
 {% block content %}
-<h1>What is this address?</h1>
-<form action="/lookup" method="get">
-  <input name="address" value="{{ address }}" placeholder="0x..." aria-label="Ethereum address" spellcheck="false" autocomplete="off" required{% if not found %} autofocus{% endif %}>
-  <button>Look up</button>
-</form>
+<div class="center">
+<h1>{{ "Lookup result" if found else "Look up an address" }}</h1>
+{% if not found %}<p class="lead">See what each source says about it, riskiest first.</p>{% endif %}
+</div>
+{% include "_search.html" %}
 {% if error %}<div class="box error" role="alert">{{ error }}</div>{% endif %}
 {% if found %}
   {% if found.active %}
-  <div class="box verdict {{ found.active[0]['category'] }}">
+  <div class="verdict {{ found.active[0]['category'] }}">
     <p class="headline">Highest risk: {{ found.active[0]['category'] }}</p>
     <p>{{ found.active|length }} active claim{{ "" if found.active|length == 1 else "s" }}. The evidence is below.</p>
   </div>
   {% else %}
-  <div class="box verdict unknown">
+  <div class="verdict unknown">
     <p class="headline">Unknown does not mean safe</p>
     <p>{% if found.withdrawn %}No active claims: every claim has been withdrawn.{% else %}No claims found in the sources imported so far.{% endif %}</p>
   </div>
   {% endif %}
-  <p><code>{{ found.address }}</code><br>
-  Account type:
-  {% if found.account_type %}{{ descriptions.get(found.account_type, found.account_type) }}, checked {{ found.checked_at }} UTC{% else %}not checked{% endif %}</p>
-  <p><a href="/add?address={{ found.address }}">Add a claim about this address</a></p>
+  <div class="subject">
+    <code>{{ found.address }}</code>
+    <p class="muted">Account type: {% if found.account_type %}{{ descriptions.get(found.account_type, found.account_type) }}, checked {{ found.checked_at|when }} UTC{% else %}not checked{% endif %}</p>
+    <p><a href="/add?address={{ found.address }}">Add a claim about this address</a></p>
+  </div>
   {% if found.active %}
   <h2>Evidence</h2>
   {% for claim in found.active %}{{ claim_card(claim, found.address) }}{% endfor %}

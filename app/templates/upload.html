@@ -1,6 +1,12 @@
 {% extends "base.html" %}
+{% block title %}Upload a CSV · addrintel{% endblock %}
 {% block content %}
-<h1>Upload a CSV</h1>
+<div class="narrow">
+<div class="center">
+<h1>Add addresses</h1>
+<p class="lead">Upload many claims at once. Rows missing from the file are never withdrawn.</p>
+<div class="switch"><a href="/add">Type or paste</a><a href="/upload" aria-current="true">CSV file</a></div>
+</div>
 {% if error %}<div class="box error">{{ error }}</div>{% endif %}
 {% if report %}
 <div class="box {{ '' if report.status == 'succeeded' else 'error' }}">
@@ -19,7 +25,6 @@
 {% if report.rejected|length > max_shown %}<p>Showing the first {{ max_shown }} of {{ report.rejected|length }}.</p>{% endif %}
 {% endif %}
 {% endif %}
-<p>This only adds or updates claims. Rows missing from the file are never withdrawn.</p>
 <form class="stack" action="/upload" method="post" enctype="multipart/form-data">
   <input type="hidden" name="token" value="{{ form_token() }}">
   <label for="file">CSV file (up to {{ max_mb }} MB and {{ "{:,}".format(max_rows) }} rows)</label>
@@ -34,4 +39,5 @@
   <li>source_ref: where you learned this; required</li>
   <li>note: optional</li>
 </ul>
+</div>
 {% endblock %}

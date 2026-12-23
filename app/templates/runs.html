@@ -2,21 +2,23 @@
 {% block title %}Import runs · addrintel{% endblock %}
 {% block content %}
 <h1>Import runs</h1>
-<p>Importing downloads the latest list from a source. The page waits until it finishes.</p>
-<div class="actions">
+<p class="lead">Download the latest list from a source. The page waits until it finishes.</p>
+<div class="grid small">
 {% for name in sources %}
-<form action="/import" method="post">
+<form class="box card-head" action="/import" method="post">
   <input type="hidden" name="token" value="{{ form_token() }}">
   <input type="hidden" name="source" value="{{ name }}">
-  <button>Import {{ name }}</button>
+  <h3>{{ name|source }}</h3>
+  <button class="quiet" aria-label="Import {{ name|source }}">Import</button>
 </form>
 {% endfor %}
 </div>
+<h2>History</h2>
 {% if runs %}
 <div class="scroll" tabindex="0" role="region" aria-label="Import runs"><table>
   <tr><th>Run</th><th>Source</th><th>Started (UTC)</th><th>Status</th><th class="count">Added</th><th class="count">Unchanged</th><th class="count">Withdrawn</th><th class="count">Rejected</th><th>Error</th></tr>
   {% for r in runs %}
-  <tr><td class="when"><a href="/runs/{{ r['id'] }}">Run {{ r['id'] }}</a></td><td>{{ r['source'] }}</td><td class="when">{{ r['started_at'] }}</td>
+  <tr><td class="when"><a href="/runs/{{ r['id'] }}">Run {{ r['id'] }}</a></td><td>{{ r['source']|source }}</td><td class="when">{{ r['started_at']|when }}</td>
     <td><span class="status {{ r['status'] }}">{{ r['status'] }}</span></td>
     <td class="count">{{ "{:,}".format(r['added']) }}</td><td class="count">{{ "{:,}".format(r['unchanged']) }}</td><td class="count">{{ "{:,}".format(r['withdrawn']) }}</td><td class="count">{{ "{:,}".format(r['rejected']) }}</td><td>{{ r['error'] or "" }}</td></tr>
   {% endfor %}

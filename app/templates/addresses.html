@@ -2,13 +2,15 @@
 {% macro choice(name, label, options) %}
 <select name="{{ name }}" aria-label="{{ label }}">
   <option value="">Any {{ label }}</option>
-  {% for option in options %}<option value="{{ option }}" {{ "selected" if filters[name] == option }}>{{ option }}</option>{% endfor %}
+  {% for option in options %}<option value="{{ option }}" {{ "selected" if filters[name] == option }}>{{ option|source if name == "source" else option|capitalize }}</option>{% endfor %}
 </select>
 {% endmacro %}
+{% block title %}Addresses · addrintel{% endblock %}
 {% block content %}
 <h1>Addresses</h1>
+<p class="lead">Every active claim, one per row.</p>
 <form class="filters" action="/addresses" method="get">
-  <input name="q" type="search" value="{{ filters.q }}" maxlength="200" placeholder="0x... or text in a reference or note" aria-label="Search" spellcheck="false" autocomplete="off">
+  <input name="q" type="search" value="{{ filters.q }}" maxlength="200" placeholder="Search by address, reference or note" aria-label="Search" spellcheck="false" autocomplete="off">
   {{ choice("category", "category", categories) }}
   {{ choice("source", "source", sources) }}
   {{ choice("confidence", "confidence", confidences) }}
@@ -19,17 +21,17 @@
 {% if error %}
 <div class="box error">{{ error }}</div>
 {% elif rows %}
-<p>{{ "{:,}".format(total) }} matching claim{{ "" if total == 1 else "s" }}.
+<p class="muted">{{ "{:,}".format(total) }} matching claim{{ "" if total == 1 else "s" }}.
   <a href="{{ url_for('addresses_csv', **chosen) }}">Download as CSV</a></p>
-<div class="scroll"><table>
+<div class="scroll claims" tabindex="0" role="region" aria-label="Claims"><table>
   <tr><th>Address</th><th>Category</th><th>Confidence</th><th>Source</th><th>Reference</th><th>Account type</th></tr>
   {% for row in rows %}
   <tr>
     <td><a href="/lookup?address={{ row['address'] }}"><code>{{ row['address'] }}</code></a></td>
     <td><span class="tag {{ row['category'] }}">{{ row['category'] }}</span></td>
-    <td>{{ row['confidence'] }}</td><td>{{ row['source'] }}</td>
+    <td data-label="Confidence">{{ row['confidence']|capitalize }}</td><td data-label="Source">{{ row['source']|source }}</td>
     <td>{{ row['source_ref'] }}{% if row['note'] %}<br><small>{{ row['note'] }}</small>{% endif %}</td>
-    <td>{{ row['account_type'] }}</td>
+    <td data-label="Account type">{{ row['account_type']|capitalize }}</td>
   </tr>
   {% endfor %}
 </table></div>

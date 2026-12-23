@@ -1,23 +1,33 @@
 {% extends "base.html" %}
+{% block title %}Sources · addrintel{% endblock %}
 {% block content %}
 <h1>Sources</h1>
-<p>Every claim comes from one of these. How far to trust a claim depends on who made it and how old it is.</p>
+<p class="lead">Every claim comes from one of these. How far to trust it depends on who made it and how old it is.</p>
+<div class="grid">
 {% for info, stored in sources %}
-<div class="box">
-  <h2>{{ info.name }}</h2>
-  {% if info.about %}
-  <p>{{ info.about }}</p>
-  <p><strong>Trust:</strong> {{ info.trust }}<br>
-  <strong>Terms:</strong> {{ info.terms }}<br>
-  <strong>Keep in mind:</strong> {{ info.freshness }}
-  {% if info.url %}<br><a href="{{ info.url }}" rel="noreferrer">Original file</a>{% endif %}</p>
-  {% endif %}
-  <p>{% if stored %}
-    {{ "{:,}".format(stored['claims']) }} active claims.
-    Last success: {{ stored['last_success'] ~ " UTC" if stored['last_success'] else "never" }}.
-    {% if stored['last_status'] %}Latest run: <span class="status {{ stored['last_status'] }}">{{ stored['last_status'] }}</span>{% endif %}
-  {% else %}Nothing imported yet.{% endif %}</p>
-</div>
+<article class="box">
+  <div class="card-head">
+    <h3>{{ info.name|source }}</h3>
+    {% if stored and stored['last_status'] %}<span class="status {{ stored['last_status'] }}">{{ stored['last_status'] }}</span>{% endif %}
+  </div>
+  <small><code>{{ info.name }}</code></small>
+  <dl class="facts">
+    {% if info.about %}
+    <dt>What it is</dt><dd>{{ info.about }}</dd>
+    <dt>Trust</dt><dd>{{ info.trust|capitalize }}</dd>
+    <dt>Keep in mind</dt><dd>{{ info.freshness }}</dd>
+    <dt>Terms</dt><dd>{{ info.terms }}</dd>
+    {% endif %}
+    {% if stored %}
+    <dt>Active claims</dt><dd>{{ "{:,}".format(stored['claims']) }}</dd>
+    <dt>Last success</dt><dd>{{ stored['last_success']|when ~ " UTC" if stored['last_success'] else "Never" }}</dd>
+    {% else %}
+    <dt>Status</dt><dd>Nothing imported yet.</dd>
+    {% endif %}
+    {% if info.url %}<dt>Original</dt><dd><a href="{{ info.url }}" rel="noreferrer">View the file</a></dd>{% endif %}
+  </dl>
+</article>
 {% endfor %}
-<p><a href="/runs">Run an import</a></p>
+</div>
+<p class="pager"><a class="button" href="/runs">Run an import</a></p>
 {% endblock %}

@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% block title %}Contract detection · addrintel{% endblock %}
 {% block content %}
+<div class="narrow">
 <h1>Contract detection</h1>
-<p>Asks an Ethereum node whether each address has code, which shows if it is a contract.</p>
+<p class="lead">Asks an Ethereum node whether each address has code, which shows if it is a contract.</p>
 <div class="box unknown"><strong>The node's operator sees every address you check.</strong></div>
 {% if error %}<div class="box error">{{ error }}</div>{% endif %}
 {% if report %}
@@ -33,4 +35,5 @@ addrintel web</pre>
   <button>Check addresses</button>
 </form>
 {% endif %}
+</div>
 {% endblock %}

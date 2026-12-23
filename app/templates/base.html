@@ -14,18 +14,19 @@
   <a class="name" href="/">addrintel</a>
   <nav aria-label="Main">
     {% for path, text in [
-      ("/", "Dashboard"), ("/addresses", "Addresses"), ("/lookup", "Lookup"),
-      ("/add", "Add"), ("/upload", "Upload CSV"), ("/sources", "Sources"),
-      ("/runs", "Import runs"), ("/detect", "Detect"), ("/about", "About"),
+      ("/", "Dashboard"), ("/addresses", "Addresses"), ("/sources", "Sources"),
+      ("/runs", "Import runs"), ("/detect", "Detect"),
     ] %}
     <a href="{{ path }}"{% if request.path == path or (path != "/" and request.path.startswith(path ~ "/")) or (path == "/addresses" and request.path.startswith("/category/")) %} aria-current="page"{% endif %}>{{ text }}</a>
     {% endfor %}
   </nav>
+  <a class="find" href="/lookup" aria-label="Look up an address"{% if request.path == "/lookup" %} aria-current="page"{% endif %}><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>
+  <a class="button new" href="/add">Add</a>
 </div></header>
 <main id="content">
 {% for message in get_flashed_messages() %}<div class="box" role="status">{{ message }}</div>{% endfor %}
 {% block content %}{% endblock %}
 </main>
-<footer class="site-footer">Labels are claims made by sources, not proven facts. Unknown does not mean safe.</footer>
+<footer class="site-footer">Labels are claims made by sources, not proven facts. Unknown does not mean safe. <a href="/about">About this tool</a></footer>
 </body>
 </html>

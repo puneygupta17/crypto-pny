@@ -4,6 +4,7 @@ This file sets the app up; the pages are in routes.py.
 """
 
 import secrets
+from datetime import datetime
 from pathlib import Path
 
 from flask import Flask, abort, g, render_template, request, session
@@ -31,6 +32,20 @@ ERRORS = {
 }
 
 
+SOURCE_NAMES = {  # what people read; the stored names stay short and fixed
+    "ofac_sdn": "OFAC sanctions list",
+    "mew_darklist": "MyEtherWallet darklist",
+    "scamsniffer": "Scam Sniffer",
+    "website": "Added by you",
+    "manual": "Manual CSV",
+}
+
+
+def readable_time(stored: str | None) -> str:
+    """'2026-12-23 16:30:13' as '23 Dec 2026, 16:30', or '' if there is none."""
+    return f"{datetime.fromisoformat(stored):%d %b %Y, %H:%M}" if stored else ""
+
+
 def create_app(database: str | Path, sources=DOWNLOADED) -> Flask:
     app = Flask(__name__)
     snapshots = Path(database).parent / "snapshots"
@@ -40,6 +55,9 @@ def create_app(database: str | Path, sources=DOWNLOADED) -> Flask:
     # Refuse other host names, so another website cannot reach this one by
     # pointing its own name at your Mac (DNS rebinding).
     app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost"]
+
+    app.add_template_filter(readable_time, "when")
+    app.add_template_filter(lambda name: SOURCE_NAMES.get(name, name), "source")
 
     def db():
         if "db" not in g:  # one connection per request
