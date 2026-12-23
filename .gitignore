@@ -12,3 +12,27 @@ __pycache__/
 # macOS clutter (._ files appear on pendrives)
 .DS_Store
 ._*
+
+# secrets
+.env.*
+!.env.example
+*.pem
+*.key
+
+# local data, wherever it is written
+*.db
+*.db-*
+*.sqlite*
+*.csv
+!tests/fixtures/*.csv
+*.log
+
+# local environments and editor/tool settings
+.venv/
+venv/
+.vscode/
+.claude/
+CLAUDE.local.md
+
+# private handoff notes
+CLAUDE.md
