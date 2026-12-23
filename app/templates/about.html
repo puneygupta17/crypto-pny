@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}About · addrintel{% endblock %}
+{% block content %}
+<div class="prose">
+<h1>About this tool</h1>
+<p>It answers one question about an Ethereum address: <strong>what is it, and why do we think so?</strong></p>
+
+<h2>Claims</h2>
+<p>A label is a claim made by a source, not a proven fact. Each claim records its category, source, confidence, reference and dates. If sources disagree, every claim is kept and the riskiest is shown first. A claim that a source stops making is marked as withdrawn and kept as history.</p>
+
+<h2>Categories, riskiest first</h2>
+<ul>
+  <li><span class="tag sanctioned">sanctioned</span> A government sanctions list names this address.</li>
+  <li><span class="tag scam">scam</span> Reported for phishing, theft or fraud.</li>
+  <li><span class="tag mixer">mixer</span> Part of a service that hides where funds came from.</li>
+  <li><span class="tag exchange">exchange</span> Used by a trading platform.</li>
+  <li><span class="tag contract">contract</span> A source describes it as a smart contract.</li>
+</ul>
+
+<h2>Confidence</h2>
+<ul>
+  <li><strong>High:</strong> an official or directly verified source.</li>
+  <li><strong>Medium:</strong> good evidence, but not official.</li>
+  <li><strong>Low:</strong> a community report, or a list that may be out of date.</li>
+</ul>
+
+<h2>What this data cannot tell you</h2>
+<ul>
+  <li><strong>Unknown does not mean safe.</strong> It only means that no imported source mentions the address.</li>
+  <li>No list is complete, and some are old. Check the reference before relying on a claim.</li>
+  <li>Lists can be wrong, and an address can change hands.</li>
+  <li>Only Ethereum is covered. The same address on another chain may be used differently.</li>
+  <li>It does not identify private people.</li>
+</ul>
+</div>
+{% endblock %}

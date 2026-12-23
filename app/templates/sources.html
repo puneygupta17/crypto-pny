@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Sources</h1>
+<p>Every claim comes from one of these. How far to trust a claim depends on who made it and how old it is.</p>
+{% for info, stored in sources %}
+<div class="box">
+  <h2>{{ info.name }}</h2>
+  {% if info.about %}
+  <p>{{ info.about }}</p>
+  <p><strong>Trust:</strong> {{ info.trust }}<br>
+  <strong>Terms:</strong> {{ info.terms }}<br>
+  <strong>Keep in mind:</strong> {{ info.freshness }}
+  {% if info.url %}<br><a href="{{ info.url }}" rel="noreferrer">Original file</a>{% endif %}</p>
+  {% endif %}
+  <p>{% if stored %}
+    {{ "{:,}".format(stored['claims']) }} active claims.
+    Last success: {{ stored['last_success'] ~ " UTC" if stored['last_success'] else "never" }}.
+    {% if stored['last_status'] %}Latest run: <span class="status {{ stored['last_status'] }}">{{ stored['last_status'] }}</span>{% endif %}
+  {% else %}Nothing imported yet.{% endif %}</p>
+</div>
+{% endfor %}
+<p><a href="/runs">Run an import</a></p>
+{% endblock %}

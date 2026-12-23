@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Contract detection</h1>
+<p>Asks an Ethereum node whether each address has code, which shows if it is a contract.</p>
+<div class="box unknown"><strong>The node's operator sees every address you check.</strong></div>
+{% if error %}<div class="box error">{{ error }}</div>{% endif %}
+{% if report %}
+<div class="box {{ 'error' if report.failures else '' }}">
+  {{ report.counts.values()|sum }} checked, {{ report.failures|length }} failed
+  {% for type, number in report.counts|dictsort %}<br>{{ number }}: {{ descriptions[type] }}{% endfor %}
+  {% if report.not_tried %}<br>Stopped after repeated failures; {{ report.not_tried }} not tried.{% endif %}
+</div>
+{% if report.failures %}
+<div class="scroll"><table>
+  <tr><th>Address</th><th>Reason</th></tr>
+  {% for address, reason in report.failures %}<tr><td><code>{{ address }}</code></td><td>{{ reason }}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endif %}
+<p>{{ "{:,}".format(unchecked) }} addresses not checked yet.</p>
+{% if not ready %}
+<div class="box">
+  Set <code>{{ variable }}</code> to your node's URL, then restart the website:
+  <pre>export {{ variable }}="https://your-node-url"
+addrintel web</pre>
+  The URL may contain a private key, so never save it in the project.
+</div>
+{% elif unchecked %}
+<form class="stack" action="/detect" method="post">
+  <input type="hidden" name="token" value="{{ form_token() }}">
+  <label for="limit">How many to check (1 to {{ max_detect }})</label>
+  <input id="limit" type="number" name="limit" value="10" min="1" max="{{ max_detect }}" required>
+  <button>Check addresses</button>
+</form>
+{% endif %}
+{% endblock %}

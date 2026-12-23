@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% macro choice(name, label, options) %}
+<select name="{{ name }}" aria-label="{{ label }}">
+  <option value="">Any {{ label }}</option>
+  {% for option in options %}<option value="{{ option }}" {{ "selected" if filters[name] == option }}>{{ option }}</option>{% endfor %}
+</select>
+{% endmacro %}
+{% block content %}
+<h1>Addresses</h1>
+<form class="filters" action="/addresses" method="get">
+  <input name="q" type="search" value="{{ filters.q }}" maxlength="200" placeholder="0x... or text in a reference or note" aria-label="Search" spellcheck="false" autocomplete="off">
+  {{ choice("category", "category", categories) }}
+  {{ choice("source", "source", sources) }}
+  {{ choice("confidence", "confidence", confidences) }}
+  {{ choice("account_type", "account type", account_types) }}
+  <button>Filter</button>
+  <a href="/addresses">Clear</a>
+</form>
+{% if error %}
+<div class="box error">{{ error }}</div>
+{% elif rows %}
+<p>{{ "{:,}".format(total) }} matching claim{{ "" if total == 1 else "s" }}.
+  <a href="{{ url_for('addresses_csv', **chosen) }}">Download as CSV</a></p>
+<div class="scroll"><table>
+  <tr><th>Address</th><th>Category</th><th>Confidence</th><th>Source</th><th>Reference</th><th>Account type</th></tr>
+  {% for row in rows %}
+  <tr>
+    <td><a href="/lookup?address={{ row['address'] }}"><code>{{ row['address'] }}</code></a></td>
+    <td><span class="tag {{ row['category'] }}">{{ row['category'] }}</span></td>
+    <td>{{ row['confidence'] }}</td><td>{{ row['source'] }}</td>
+    <td>{{ row['source_ref'] }}{% if row['note'] %}<br><small>{{ row['note'] }}</small>{% endif %}</td>
+    <td>{{ row['account_type'] }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+<p class="pager">
+  {% if page > 1 %}<a href="{{ url_for('addresses', page=page - 1, **chosen) }}">&larr; Previous</a>{% endif %}
+  Page {{ "{:,}".format(page) }} of {{ "{:,}".format(pages) }}
+  {% if page < pages %}<a href="{{ url_for('addresses', page=page + 1, **chosen) }}">Next &rarr;</a>{% endif %}
+</p>
+{% else %}
+<div class="box unknown">
+  {% if chosen %}No active claims match.{% else %}No active claims yet. <a href="/runs">Import a source</a> or <a href="/add">add addresses</a>.{% endif %}
+  <strong>Unknown does not mean safe.</strong>
+</div>
+{% endif %}
+{% endblock %}

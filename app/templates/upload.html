@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Upload a CSV</h1>
+{% if error %}<div class="box error">{{ error }}</div>{% endif %}
+{% if report %}
+<div class="box {{ '' if report.status == 'succeeded' else 'error' }}">
+  {% if report.status != 'succeeded' %}Nothing was saved: the file has no valid rows.<br>{% endif %}
+  {{ report.added }} added, {{ report.unchanged }} updated, {{ report.rejected|length }} rejected
+  {% if report.run_id %}<br><a href="/runs/{{ report.run_id }}">See this run</a>{% endif %}
+</div>
+{% if report.rejected %}
+<h2>Rejected rows</h2>
+<div class="scroll"><table>
+  <tr><th class="count">Line</th><th>Address</th><th>Reason</th></tr>
+  {% for line, value, reason in report.rejected[:max_shown] %}
+  <tr><td class="count">{{ line }}</td><td><code>{{ value or "(empty)" }}</code></td><td>{{ reason }}</td></tr>
+  {% endfor %}
+</table></div>
+{% if report.rejected|length > max_shown %}<p>Showing the first {{ max_shown }} of {{ report.rejected|length }}.</p>{% endif %}
+{% endif %}
+{% endif %}
+<p>This only adds or updates claims. Rows missing from the file are never withdrawn.</p>
+<form class="stack" action="/upload" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="token" value="{{ form_token() }}">
+  <label for="file">CSV file (up to {{ max_mb }} MB and {{ "{:,}".format(max_rows) }} rows)</label>
+  <input id="file" type="file" name="file" accept=".csv,text/csv" required>
+  <button>Upload</button>
+</form>
+<h2>Columns</h2>
+<p><code>{{ columns|join(",") }}</code> (<a href="/upload/template.csv">download an empty template</a>)</p>
+<ul>
+  <li>category: {{ categories|join(", ") }}</li>
+  <li>confidence: {{ confidences|join(", ") }}; medium if blank</li>
+  <li>source_ref: where you learned this; required</li>
+  <li>note: optional</li>
+</ul>
+{% endblock %}

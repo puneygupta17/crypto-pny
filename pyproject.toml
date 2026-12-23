@@ -15,11 +15,11 @@ addrintel = "addrintel.cli:main"
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]
-include = ["addrintel*"]
+include = ["addrintel*", "app*"]
 
 [tool.setuptools.package-data]
 "addrintel.storage" = ["schema.sql"]
-"addrintel.web" = ["templates/*.html"]
+"app" = ["templates/*.html", "static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

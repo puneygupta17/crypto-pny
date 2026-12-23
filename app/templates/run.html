@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Import run {{ run['id'] }}</h1>
+{% if run['error'] %}<div class="box error">{{ run['error'] }}</div>{% endif %}
+<div class="scroll"><table>
+  <tr><th>Source</th><td>{{ run['source'] }}</td></tr>
+  <tr><th>Status</th><td><span class="status {{ run['status'] }}">{{ run['status'] }}</span></td></tr>
+  <tr><th>Started (UTC)</th><td>{{ run['started_at'] }}</td></tr>
+  <tr><th>Finished (UTC)</th><td>{{ run['finished_at'] or "not finished" }}</td></tr>
+  <tr><th>Added</th><td>{{ "{:,}".format(run['added']) }}</td></tr>
+  <tr><th>Unchanged</th><td>{{ "{:,}".format(run['unchanged']) }}</td></tr>
+  <tr><th>Withdrawn</th><td>{{ "{:,}".format(run['withdrawn']) }}</td></tr>
+  <tr><th>Rejected</th><td>{{ "{:,}".format(run['rejected']) }}</td></tr>
+  <tr><th>Snapshot SHA-256</th><td>{% if run['snapshot_sha256'] %}<code>{{ run['snapshot_sha256'] }}</code>{% else %}none saved{% endif %}</td></tr>
+</table></div>
+
+<h2>Rejected records ({{ "{:,}".format(run['rejected']) }})</h2>
+{% if rejected %}
+<div class="scroll"><table>
+  <tr><th>Value</th><th>Reason</th></tr>
+  {% for r in rejected %}
+  <tr><td><code>{{ r['raw_value'] or "(empty)" }}</code></td><td>{{ r['reason'] }}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<p>{{ "None on this page." if page > 1 else "None." }}</p>{% endif %}
+{% if page > 1 or more %}
+<p>
+  {% if page > 1 %}<a href="?page={{ page - 1 }}">&larr; Previous</a>{% endif %}
+  Page {{ page }}
+  {% if more %}<a href="?page={{ page + 1 }}">Next &rarr;</a>{% endif %}
+</p>
+{% endif %}
+<p><a href="/runs">All import runs</a></p>
+{% endblock %}

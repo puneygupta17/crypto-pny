@@ -24,8 +24,8 @@ Run from the project folder (the database is data/addrintel.db).
     addrintel web                # then open http://127.0.0.1:8000
     addrintel detect --limit 10  # needs ADDRINTEL_RPC_URL; the node sees the addresses
 
-On the website you can add addresses (one or many), withdraw claims you added there,
-run the imports and download a category as CSV. It listens on this computer only.
+On the website you can search and filter addresses, add them (one, many or a CSV file),
+withdraw claims you added there, run the imports, check for contracts and download CSV. It listens on this computer only.
 
 Your own verified claims can also go in data/manual.csv (columns: address, category, confidence,
 source_ref, note). Categories: sanctioned, scam, mixer, exchange, contract.

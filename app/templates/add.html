@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% block title %}Add addresses · addrintel{% endblock %}
 {% block content %}
 <h1>Add addresses</h1>
-{% if error %}<div class="box error">{{ error }}</div>{% endif %}
+<p>Make the same claim about one or many addresses. For different claims, <a href="/upload">upload a CSV file</a>.</p>
+{% if error %}<div class="box error" role="alert">{{ error }}</div>{% endif %}
 {% if report %}
   <div class="box {{ '' if report.status == 'succeeded' else 'error' }}">
     {{ report.added }} added, {{ report.unchanged }} updated, {{ report.rejected|length }} rejected

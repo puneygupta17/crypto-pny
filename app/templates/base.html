@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}addrintel{% endblock %}</title>
+{# Plain paths, not url_for: the error page must also render for a refused host name. #}
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site"><div>
+  <a class="name" href="/">addrintel</a>
+  <nav aria-label="Main">
+    {% for path, text in [
+      ("/", "Dashboard"), ("/addresses", "Addresses"), ("/lookup", "Lookup"),
+      ("/add", "Add"), ("/upload", "Upload CSV"), ("/sources", "Sources"),
+      ("/runs", "Import runs"), ("/detect", "Detect"), ("/about", "About"),
+    ] %}
+    <a href="{{ path }}"{% if request.path == path or (path != "/" and request.path.startswith(path ~ "/")) or (path == "/addresses" and request.path.startswith("/category/")) %} aria-current="page"{% endif %}>{{ text }}</a>
+    {% endfor %}
+  </nav>
+</div></header>
+<main id="content">
+{% for message in get_flashed_messages() %}<div class="box" role="status">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">Labels are claims made by sources, not proven facts. Unknown does not mean safe.</footer>
+</body>
+</html>

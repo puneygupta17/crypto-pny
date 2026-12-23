@@ -1,7 +1,8 @@
 import pytest
 
+from addrintel.services.dashboard import overview
 from addrintel.storage import repository as repo
-from addrintel.web import create_app
+from app import create_app
 
 ADDRESS = "0x" + "1" * 40
 
@@ -22,18 +23,18 @@ def client(tmp_path):
 
 
 def test_lookup_shows_claim_and_escapes_source_text(client):
-    page = client.get("/", query_string={"address": ADDRESS}).text
+    page = client.get("/lookup", query_string={"address": ADDRESS}).text
     assert "Highest risk: scam" in page
     assert "<script>" not in page and "&lt;script&gt;" in page
 
 
 def test_unknown_is_not_called_safe(client):
-    page = client.get("/", query_string={"address": "0x" + "2" * 40}).text
+    page = client.get("/lookup", query_string={"address": "0x" + "2" * 40}).text
     assert "Unknown does not mean safe" in page
 
 
 def test_bad_address_is_refused(client):
-    assert client.get("/?address=0x123").status_code == 400
+    assert client.get("/lookup?address=0x123").status_code == 400
 
 
 def test_lists_and_runs(client):
@@ -63,7 +64,7 @@ def test_add_many_and_report_bad_ones(client):
     other = "0x" + "3" * 40
     page = add(client, f"{other}\nnonsense").text
     assert "1 added, 0 updated, 1 rejected" in page
-    assert "Highest risk: mixer" in client.get("/", query_string={"address": other}).text
+    assert "Highest risk: mixer" in client.get("/lookup", query_string={"address": other}).text
 
 
 def test_missing_reference_saves_nothing(client):
@@ -78,7 +79,7 @@ def test_form_without_token_is_refused(client):
 
 def test_withdraw_keeps_history_and_only_for_website_claims(client):
     add(client, ADDRESS)
-    page = client.get("/", query_string={"address": ADDRESS}).text
+    page = client.get("/lookup", query_string={"address": ADDRESS}).text
     assert page.count(">Withdraw</button>") == 1  # not on the other source's claim
     label_id = page.split('action="/withdraw/')[1].split('"')[0]
     form = {"token": token(client), "address": ADDRESS}
@@ -91,3 +92,21 @@ def test_withdraw_keeps_history_and_only_for_website_claims(client):
 def test_csv_download(client):
     response = client.get("/category/scam.csv")
     assert response.mimetype == "text/csv" and ADDRESS in response.text
+
+
+def test_dashboard_counts_active_claims_only(client, tmp_path):
+    add(client, ADDRESS)  # now both scam and mixer
+    db = repo.connect(tmp_path / "web.db")
+    counts = overview(db)
+    assert (counts.addresses, counts.claims, counts.several_categories) == (1, 2, 1)
+    assert {c["code"]: c["claims"] for c in counts.categories}["exchange"] == 0
+    with db:
+        db.execute("UPDATE label SET withdrawn_run_id = 1 WHERE category_code = 'mixer'")
+    counts = overview(db)
+    db.close()
+    assert (counts.addresses, counts.claims, counts.several_categories) == (1, 1, 0)
+
+
+def test_dashboard_works_when_empty(tmp_path):
+    page = create_app(tmp_path / "new.db").test_client().get("/")
+    assert page.status_code == 200 and "Nothing collected yet" in page.text

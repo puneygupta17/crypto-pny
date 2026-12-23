@@ -1,21 +1,22 @@
 {% extends "base.html" %}
+{% block title %}{{ name }} · addrintel{% endblock %}
 {% block content %}
-<h1>{{ name }}</h1>
-<p><a href="/category/{{ name }}.csv">Download all as CSV</a></p>
+<h1>{{ name|capitalize }} addresses</h1>
+<p><a href="/category/{{ name }}.csv">Download all as CSV</a> · <a href="/addresses?category={{ name }}">Search and filter</a></p>
 {% if rows %}
-<div class="scroll"><table>
+<div class="scroll" tabindex="0" role="region" aria-label="Claims"><table>
   <tr><th>Address</th><th>Confidence</th><th>Source</th><th>Reference</th></tr>
   {% for row in rows %}
   <tr>
-    <td><a href="/?address={{ row['address'] }}"><code>{{ row['address'] }}</code></a></td>
+    <td><a href="/lookup?address={{ row['address'] }}"><code>{{ row['address'] }}</code></a></td>
     <td>{{ row['confidence'] }}</td><td>{{ row['source'] }}</td><td>{{ row['source_ref'] }}</td>
   </tr>
   {% endfor %}
 </table></div>
 {% else %}<p>No active claims on this page.</p>{% endif %}
-<p>
+<p class="pager">
   {% if page > 1 %}<a href="?page={{ page - 1 }}">&larr; Previous</a>{% endif %}
-  Page {{ page }}
+  <span>Page {{ page }}</span>
   {% if more %}<a href="?page={{ page + 1 }}">Next &rarr;</a>{% endif %}
 </p>
 {% endblock %}

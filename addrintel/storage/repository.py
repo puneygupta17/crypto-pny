@@ -215,3 +215,153 @@ def recent_runs(db, limit: int) -> list[sqlite3.Row]:
            LIMIT ?""",
         (limit,),
     ).fetchall()
+
+
+def totals(db, chain_id: int) -> sqlite3.Row:
+    """Addresses with an active claim, active claims, and addresses in 2+ categories."""
+    return db.execute(
+        """SELECT COUNT(*) AS addresses,
+                  COALESCE(SUM(claims), 0) AS claims,
+                  COALESCE(SUM(categories > 1), 0) AS several_categories
+           FROM (SELECT COUNT(*) AS claims,
+                        COUNT(DISTINCT l.category_code) AS categories
+                 FROM label l JOIN address a ON a.id = l.address_id
+                 WHERE l.withdrawn_run_id IS NULL AND a.chain_id = ?
+                 GROUP BY l.address_id)""",
+        (chain_id,),
+    ).fetchone()
+
+
+def count_checked(db, chain_id: int) -> int:
+    return db.execute(
+        """SELECT COUNT(*) FROM address
+           WHERE chain_id = ? AND account_type <> 'unchecked'""",
+        (chain_id,),
+    ).fetchone()[0]
+
+
+def claims_by_category(db, chain_id: int) -> list[sqlite3.Row]:
+    """Active claims in every category, riskiest first. Empty ones count 0."""
+    return db.execute(
+        """SELECT c.code, COUNT(a.id) AS claims
+           FROM category c
+           LEFT JOIN label l ON l.category_code = c.code AND l.withdrawn_run_id IS NULL
+           LEFT JOIN address a ON a.id = l.address_id AND a.chain_id = ?
+           GROUP BY c.code ORDER BY c.risk_rank""",
+        (chain_id,),
+    ).fetchall()
+
+
+def source_summary(db, chain_id: int) -> list[sqlite3.Row]:
+    """Each source's active claims, last successful run and latest run status."""
+    return db.execute(
+        """SELECT s.name,
+                  (SELECT COUNT(*) FROM label l JOIN address a ON a.id = l.address_id
+                   WHERE l.source_id = s.id AND l.withdrawn_run_id IS NULL
+                     AND a.chain_id = ?) AS claims,
+                  (SELECT MAX(started_at) FROM import_run
+                   WHERE source_id = s.id AND status = 'succeeded') AS last_success,
+                  (SELECT status FROM import_run
+                   WHERE source_id = s.id ORDER BY id DESC LIMIT 1) AS last_status
+           FROM source s ORDER BY claims DESC, s.name""",
+        (chain_id,),
+    ).fetchall()
+
+
+def source_names(db) -> list[str]:
+    return [row["name"] for row in db.execute("SELECT name FROM source ORDER BY name")]
+
+
+def _claim_filter(
+    chain_id, *, prefix="", text="", category="", source="", confidence="",
+    account_type="",
+) -> tuple[str, list]:
+    """FROM and WHERE for active claims, with the values for its placeholders.
+
+    Only fixed SQL is joined together here; every value goes in as a parameter.
+    """
+    where, values = ["l.withdrawn_run_id IS NULL", "a.chain_id = ?"], [chain_id]
+    if prefix:
+        # A range can use the address index. 'g' sorts just after every hex digit.
+        where.append("a.address >= ? AND a.address < ?")
+        values += [prefix, prefix + "g"]
+    if text:
+        for wildcard in ("\\", "%", "_"):
+            text = text.replace(wildcard, "\\" + wildcard)
+        where.append(
+            r"""(a.address LIKE ? ESCAPE '\' OR l.source_ref LIKE ? ESCAPE '\'
+                 OR l.note LIKE ? ESCAPE '\')"""
+        )
+        values += [f"%{text}%"] * 3
+    for column, value in (
+        ("l.category_code", category), ("l.confidence", confidence),
+        ("a.account_type", account_type),
+    ):
+        if value:
+            where.append(f"{column} = ?")
+            values.append(value)
+    if source:
+        where.append("l.source_id = (SELECT id FROM source WHERE name = ?)")
+        values.append(source)
+    # CROSS JOIN fixes the order: start from the table the search narrows most.
+    tables = (
+        "address a CROSS JOIN label l ON l.address_id = a.id" if prefix
+        else "label l CROSS JOIN address a ON a.id = l.address_id"
+    )
+    return f"FROM {tables} WHERE {' AND '.join(where)}", values
+
+
+def count_claims(db, chain_id: int, **filters) -> int:
+    """How many active claims match. Filters are those of _claim_filter."""
+    sql, values = _claim_filter(chain_id, **filters)
+    return db.execute(f"SELECT COUNT(*) {sql}", values).fetchone()[0]
+
+
+def find_claims(db, chain_id: int, *, limit=-1, offset=0, **filters) -> sqlite3.Cursor:
+    """Active claims that match, oldest first. Returns the cursor, not a list."""
+    sql, values = _claim_filter(chain_id, **filters)
+    # Pick the page first, so the other tables are read only for its rows.
+    return db.execute(
+        f"""SELECT a.address, l.category_code AS category, l.confidence,
+                   s.name AS source, l.source_ref, l.note,
+                   first.started_at AS first_seen,
+                   last.started_at AS last_seen,
+                   a.account_type
+            FROM (SELECT l.id {sql} ORDER BY l.id LIMIT ? OFFSET ?) page
+            JOIN label l ON l.id = page.id
+            JOIN address a ON a.id = l.address_id
+            JOIN source s ON s.id = l.source_id
+            JOIN import_run first ON first.id = l.first_run_id
+            JOIN import_run last ON last.id = l.last_run_id
+            ORDER BY l.id""",
+        [*values, limit, offset],
+    )
+
+
+def get_run(db, run_id: int) -> sqlite3.Row | None:
+    """One import run with its source's name, or None."""
+    return db.execute(
+        """SELECT r.id, s.name AS source, r.started_at, r.finished_at, r.status,
+                  r.snapshot_sha256, r.added, r.unchanged, r.withdrawn, r.rejected,
+                  r.error
+           FROM import_run r JOIN source s ON s.id = r.source_id
+           WHERE r.id = ?""",
+        (run_id,),
+    ).fetchone()
+
+
+def rejected_in_run(db, run_id: int, limit: int, offset: int = 0) -> list[sqlite3.Row]:
+    """A run's rejected records, in the order they were read."""
+    return db.execute(
+        """SELECT raw_value, reason FROM rejected_record
+           WHERE run_id = ? ORDER BY id LIMIT ? OFFSET ?""",
+        (run_id, limit, offset),
+    ).fetchall()
+
+
+def count_unchecked(db, chain_id: int) -> int:
+    return db.execute(
+        """SELECT COUNT(*) FROM address
+           WHERE chain_id = ? AND account_type = 'unchecked'""",
+        (chain_id,),
+    ).fetchone()[0]

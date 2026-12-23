@@ -8,7 +8,7 @@ from addrintel.services.ingest import import_source
 from addrintel.sources.downloaded import DOWNLOADED
 from addrintel.sources.manual import ManualCsv
 from addrintel.storage import repository as repo
-from addrintel.web import create_app
+from app import create_app
 
 
 def main(argv: list[str] | None = None) -> int:

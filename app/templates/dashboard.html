@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<form action="/lookup" method="get">
+  <input name="address" placeholder="0x..." aria-label="Ethereum address" spellcheck="false" autocomplete="off" required>
+  <button>Look up</button>
+</form>
+
+<div class="tiles">
+  {% for label, value in [
+    ("Addresses with a claim", o.addresses),
+    ("Active claims", o.claims),
+    ("In more than one category", o.several_categories),
+    ("Account type checked", o.checked),
+  ] %}
+  <div class="tile"><span>{{ label }}</span><strong>{{ "{:,}".format(value) }}</strong></div>
+  {% endfor %}
+</div>
+
+{% if not o.runs %}
+<div class="box unknown">Nothing collected yet. <a href="/runs">Import a source</a> or <a href="/add">add addresses</a>.</div>
+{% endif %}
+
+<h2>Claims by category</h2>
+{% set most = o.categories|map(attribute="claims")|max %}
+<ul class="bars">
+  {% for c in o.categories %}
+  <li><a href="/category/{{ c['code'] }}" title="{{ c['code'] }}: {{ '{:,}'.format(c['claims']) }} active claims">
+    <span>{{ c['code'] }}</span>
+    <span class="track">{% if c['claims'] %}<svg aria-hidden="true"><rect width="{{ (100 * c['claims'] / most)|round(2) }}%" height="16" rx="4"/></svg>{% endif %}</span>
+    <span class="count">{{ "{:,}".format(c['claims']) }}</span>
+  </a></li>
+  {% endfor %}
+</ul>
+
+{% if o.sources %}
+<h2>Sources</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+  <tr><th>Source</th><th class="count">Active claims</th><th>Last success (UTC)</th><th>Latest run</th></tr>
+  {% for s in o.sources %}
+  <tr><td>{{ s['name'] }}</td><td class="count">{{ "{:,}".format(s['claims']) }}</td>
+    <td class="when">{{ s['last_success'] or "never" }}</td><td>{% if s['last_status'] %}<span class="status {{ s['last_status'] }}">{{ s['last_status'] }}</span>{% else %}none{% endif %}</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+
+{% if o.runs %}
+<h2>Latest activity</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+  <tr><th>Run</th><th>Started (UTC)</th><th>Source</th><th>Status</th><th class="count">Added</th><th class="count">Withdrawn</th><th class="count">Rejected</th></tr>
+  {% for r in o.runs %}
+  <tr><td class="when"><a href="/runs/{{ r['id'] }}">Run {{ r['id'] }}</a></td><td class="when">{{ r['started_at'] }}</td><td>{{ r['source'] }}</td><td><span class="status {{ r['status'] }}">{{ r['status'] }}</span></td>
+    <td class="count">{{ "{:,}".format(r['added']) }}</td><td class="count">{{ "{:,}".format(r['withdrawn']) }}</td><td class="count">{{ "{:,}".format(r['rejected']) }}</td></tr>
+  {% endfor %}
+</table></div>
+<p><a href="/runs">All import runs</a></p>
+{% endif %}
+{% endblock %}
