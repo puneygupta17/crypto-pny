@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  <h1>What is this address?</h1>
+  <h1 data-parallax>What is this address?</h1>
   <p class="lead">{% if o.addresses %}Search {{ "{:,}".format(o.addresses) }} labelled Ethereum addresses, with the evidence behind every one.{% else %}Look up an Ethereum address, with the evidence behind every label.{% endif %}</p>
   {% include "_search.html" %}
+  <div class="sky" aria-hidden="true"><canvas data-sky></canvas><canvas data-curl></canvas></div>
 </section>
 
 <div class="tiles">

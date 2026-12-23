@@ -16,9 +16,10 @@ from app import activity, browse, routes
 
 MAX_REQUEST = 5 * 1024 * 1024  # bytes, including an uploaded file
 
-# The browser may load only this site's own styles and images: no scripts at all.
+# The browser may load only this site's own files. Code written inside a page is
+# still refused, so text from a source can never run as a script.
 SECURITY_HEADERS = {
-    "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; "
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
     "form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",  # addresses you look up stay out of other sites' logs

@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Import runs · addrintel{% endblock %}
+{% block title %}Import runs · crypto&amp;CRYPTO{% endblock %}
 {% block content %}
 <h1>Import runs</h1>
 <p class="lead">Download the latest list from a source. The page waits until it finishes.</p>
 <div class="grid small">
 {% for name in sources %}
-<form class="box card-head" action="/import" method="post">
+<form class="box card-head" action="/import" method="post" data-wait="Importing {{ name|source }}">
   <input type="hidden" name="token" value="{{ form_token() }}">
   <input type="hidden" name="source" value="{{ name }}">
   <h3>{{ name|source }}</h3>

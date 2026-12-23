@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Lookup · addrintel{% endblock %}
+{% block title %}Lookup · crypto&amp;CRYPTO{% endblock %}
 {% macro claim_card(claim, address) %}
 <article class="box claim{{ ' old' if claim['withdrawn_at'] }}">
   <header class="card-head">
@@ -43,6 +43,8 @@
   </div>
   {% endif %}
   <div class="subject">
+    <canvas class="texture" data-texture="{{ found.address }}" aria-hidden="true"></canvas>
+    <small class="texture-note">This pattern is drawn from the address. It says nothing about risk.</small>
     <code>{{ found.address }}</code>
     <p class="muted">Account type: {% if found.account_type %}{{ descriptions.get(found.account_type, found.account_type) }}, checked {{ found.checked_at|when }} UTC{% else %}not checked{% endif %}</p>
     <p><a href="/add?address={{ found.address }}">Add a claim about this address</a></p>

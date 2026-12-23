@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Contract detection · addrintel{% endblock %}
+{% block title %}Contract detection · crypto&amp;CRYPTO{% endblock %}
 {% block content %}
-<div class="narrow">
+<div>
 <h1>Contract detection</h1>
 <p class="lead">Asks an Ethereum node whether each address has code, which shows if it is a contract.</p>
 <div class="box unknown"><strong>The node's operator sees every address you check.</strong></div>
@@ -28,7 +28,7 @@ addrintel web</pre>
   The URL may contain a private key, so never save it in the project.
 </div>
 {% elif unchecked %}
-<form class="stack" action="/detect" method="post">
+<form class="stack" action="/detect" method="post" data-wait="Asking the Ethereum node">
   <input type="hidden" name="token" value="{{ form_token() }}">
   <label for="limit">How many to check (1 to {{ max_detect }})</label>
   <input id="limit" type="number" name="limit" value="10" min="1" max="{{ max_detect }}" required>

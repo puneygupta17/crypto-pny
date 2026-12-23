@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}addrintel{% endblock %}</title>
+<title>{% block title %}crypto&amp;CRYPTO{% endblock %}</title>
 {# Plain paths, not url_for: the error page must also render for a refused host name. #}
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/effects/main.js"></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header class="site"><div>
-  <a class="name" href="/">addrintel</a>
+  <a class="name" href="/"><img src="/static/favicon.svg" width="40" height="40" alt="">
+    <span>crypto<i>&amp;</i><b>CRYPTO</b></span></a>
   <nav aria-label="Main">
     {% for path, text in [
       ("/", "Dashboard"), ("/addresses", "Addresses"), ("/sources", "Sources"),

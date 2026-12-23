@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Sources · addrintel{% endblock %}
+{% block title %}Sources · crypto&amp;CRYPTO{% endblock %}
 {% block content %}
 <h1>Sources</h1>
 <p class="lead">Every claim comes from one of these. How far to trust it depends on who made it and how old it is.</p>
 <div class="grid">
 {% for info, stored in sources %}
 <article class="box">
+  <canvas class="texture" data-texture="{{ info.name }}" aria-hidden="true"></canvas>
   <div class="card-head">
     <h3>{{ info.name|source }}</h3>
     {% if stored and stored['last_status'] %}<span class="status {{ stored['last_status'] }}">{{ stored['last_status'] }}</span>{% endif %}

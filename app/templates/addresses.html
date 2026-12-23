@@ -5,7 +5,7 @@
   {% for option in options %}<option value="{{ option }}" {{ "selected" if filters[name] == option }}>{{ option|source if name == "source" else option|capitalize }}</option>{% endfor %}
 </select>
 {% endmacro %}
-{% block title %}Addresses · addrintel{% endblock %}
+{% block title %}Addresses · crypto&amp;CRYPTO{% endblock %}
 {% block content %}
 <h1>Addresses</h1>
 <p class="lead">Every active claim, one per row.</p>

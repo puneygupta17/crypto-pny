@@ -1,4 +1,4 @@
-# addrintel
+# crypto&CRYPTO
 Research tool: what is this address, and why do we think so?
 
 ## Setup (macOS, run in Terminal)

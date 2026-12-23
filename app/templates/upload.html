@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Upload a CSV · addrintel{% endblock %}
+{% block title %}Upload a CSV · crypto&amp;CRYPTO{% endblock %}
 {% block content %}
 <div class="narrow">
 <div class="center">
@@ -25,7 +25,7 @@
 {% if report.rejected|length > max_shown %}<p>Showing the first {{ max_shown }} of {{ report.rejected|length }}.</p>{% endif %}
 {% endif %}
 {% endif %}
-<form class="stack" action="/upload" method="post" enctype="multipart/form-data">
+<form class="stack" action="/upload" method="post" enctype="multipart/form-data" data-wait="Checking and saving your file">
   <input type="hidden" name="token" value="{{ form_token() }}">
   <label for="file">CSV file (up to {{ max_mb }} MB and {{ "{:,}".format(max_rows) }} rows)</label>
   <input id="file" type="file" name="file" accept=".csv,text/csv" required>

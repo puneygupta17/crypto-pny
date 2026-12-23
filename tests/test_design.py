@@ -23,7 +23,8 @@ def test_pages_have_headers_and_no_inline_code(app, path):
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert "Referrer-Policy" in response.headers
     # The policy would block these, so a page that uses them would look broken.
-    assert not re.search(r"<script|<style|\sstyle=|\son\w+=", response.text)
+    assert "script-src 'self';" in policy
+    assert not re.search(r"<script(?![^>]*\ssrc=\"/static/)|<style|\sstyle=|\son\w+=", response.text)
 
 
 @pytest.mark.parametrize(
@@ -64,3 +65,23 @@ def test_crash_does_not_leak_details(app):
     assert response.status_code == 500
     assert "Something went wrong" in response.text and "secret detail" not in response.text
     assert "Content-Security-Policy" in response.headers
+
+
+def test_brand_name_and_logo(app):
+    page = app.test_client().get("/").text
+    assert "<title>crypto&amp;CRYPTO</title>" in page
+    assert "crypto<i>&amp;</i><b>CRYPTO</b>" in page
+    for name in ("favicon.svg", "apple-touch-icon.png"):
+        assert f"/static/{name}" in page
+        assert app.test_client().get(f"/static/{name}").status_code == 200
+
+
+def test_effect_scripts_are_served(app):
+    client = app.test_client()
+    assert 'src="/static/effects/main.js"' in client.get("/").text
+    names = re.findall(r'from "\./(\w+\.js)"', client.get("/static/effects/main.js").text)
+    assert names
+    for name in names:
+        response = client.get(f"/static/effects/{name}")
+        # The nosniff header makes a browser refuse a script with any other type.
+        assert response.status_code == 200 and "javascript" in response.content_type
