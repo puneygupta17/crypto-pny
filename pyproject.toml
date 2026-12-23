@@ -6,7 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "addrintel"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["eth-utils", "eth-hash[pycryptodome]", "defusedxml"]
+dependencies = ["eth-utils", "eth-hash[pycryptodome]", "defusedxml", "flask>=3.1"]
+
+[project.scripts]
+addrintel = "addrintel.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest"]
@@ -16,6 +19,7 @@ include = ["addrintel*"]
 
 [tool.setuptools.package-data]
 "addrintel.storage" = ["schema.sql"]
+"addrintel.web" = ["templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

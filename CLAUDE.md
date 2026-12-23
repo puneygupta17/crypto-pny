@@ -48,9 +48,11 @@ lookup under 1 s at 1 million addresses; secrets never in Git; check each source
 6. Lookup, list, export   7. Contract detection
 
 ## Where we are
-- Steps 1-3 done on the Mac: venv at ~/.venvs/addrintel, Git, check_address, storage/repository.py, all with tests.
-- Claude wrote steps 2 and 3 at my request; the "let me try first" rule still applies unless I say otherwise.
-- Next: step 4, ingest with the manual CSV adapter (services/ingest, sources/).
+- Steps 1-7 are written and tested. Claude (and three subagents for 5-7) wrote steps 2-7 at my request; the "let me try first" rule still applies unless I say otherwise.
+- Local website (addrintel/web, Flask, `addrintel web`): lookup, add one or many addresses, withdraw website claims, run imports, CSV download. Not committed. Local only for now; wider use to be scoped later (23 Dec 2026).
+- Venv is ~/.venvs/addrintel. All three downloads worked on 23 Dec 2026; OFAC needed SSL_CERT_FILE set to certifi's bundle (e.g. from /opt/anaconda3/bin/python -m certifi).
+- Not yet done: detect has never run against a real node.
+- Do not commit or push; I do that. Steps 4-7 are not committed yet.
 - Pending: push to the GitHub repo I created (URL and visibility not yet given).
 
 ## Open questions

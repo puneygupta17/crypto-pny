@@ -14,5 +14,30 @@ The virtual environment lives on the Mac, not the pendrive.
 
 Expected: all tests pass.
 
-## Next
-Import service and manual CSV adapter.
+## Use
+Run from the project folder (the database is data/addrintel.db).
+
+    addrintel import all        # or: manual, ofac_sdn, mew_darklist, scamsniffer
+    addrintel lookup 0x...
+    addrintel list --category sanctioned [--csv out.csv]   # --csv replaces the file
+    addrintel runs
+    addrintel web                # then open http://127.0.0.1:8000
+    addrintel detect --limit 10  # needs ADDRINTEL_RPC_URL; the node sees the addresses
+
+On the website you can add addresses (one or many), withdraw claims you added there,
+run the imports and download a category as CSV. It listens on this computer only.
+
+Your own verified claims can also go in data/manual.csv (columns: address, category, confidence,
+source_ref, note). Categories: sanctioned, scam, mixer, exchange, contract.
+A sample is in tests/fixtures/manual_sample.csv.
+
+## Sources
+- ofac_sdn: US government list, high confidence, not exhaustive.
+- mew_darklist: MIT licence, last changed 2020, low confidence.
+- scamsniffer: GPL-3.0 (redistributing the data has obligations), address list last
+  updated 2024, low confidence.
+
+## Certificates
+If downloads fail with CERTIFICATE_VERIFY_FAILED, this Python cannot find the root
+certificates. Run "/Applications/Python 3.14/Install Certificates.command" in a
+terminal where SSL_CERT_FILE is unset.

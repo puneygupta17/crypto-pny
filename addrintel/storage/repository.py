@@ -109,6 +109,15 @@ def withdraw_missing(db, source_id: int, run_id: int) -> int:
     ).rowcount
 
 
+def withdraw_label(db, label_id: int, source_id: int, run_id: int) -> int:
+    """Withdraw one active claim of this source. Return 1, or 0 if there is none."""
+    return db.execute(
+        """UPDATE label SET withdrawn_run_id = ?
+           WHERE id = ? AND source_id = ? AND withdrawn_run_id IS NULL""",
+        (run_id, label_id, source_id),
+    ).rowcount
+
+
 def count_active_labels(db, source_id: int) -> int:
     return db.execute(
         """SELECT COUNT(*) FROM label
@@ -127,8 +136,8 @@ def add_rejected(db, run_id: int, raw_value: str, reason: str) -> None:
 def labels_for(db, chain_id: int, address: str) -> list[sqlite3.Row]:
     """Every claim about an address: active before withdrawn, riskiest first."""
     return db.execute(
-        """SELECT l.category_code AS category, l.confidence, l.source_ref, l.note,
-                  s.name AS source,
+        """SELECT l.id, l.category_code AS category, l.confidence, l.source_ref,
+                  l.note, s.name AS source,
                   first.started_at AS first_seen,
                   last.started_at AS last_seen,
                   gone.started_at AS withdrawn_at
@@ -142,4 +151,67 @@ def labels_for(db, chain_id: int, address: str) -> list[sqlite3.Row]:
            WHERE a.chain_id = ? AND a.address = ?
            ORDER BY l.withdrawn_run_id IS NOT NULL, c.risk_rank, s.name""",
         (chain_id, address.lower()),
+    ).fetchall()
+
+
+def unchecked_addresses(db, chain_id: int) -> list[str]:
+    """Addresses whose account type has not been looked up yet."""
+    rows = db.execute(
+        """SELECT address FROM address
+           WHERE chain_id = ? AND account_type = 'unchecked' ORDER BY id""",
+        (chain_id,),
+    )
+    return [row["address"] for row in rows]
+
+
+def set_account_type(db, chain_id: int, address: str, account_type: str) -> None:
+    db.execute(
+        """UPDATE address SET account_type = ?, checked_at = datetime('now')
+           WHERE chain_id = ? AND address = ?""",
+        (account_type, chain_id, address.lower()),
+    )
+
+
+def get_address(db, chain_id: int, address: str) -> sqlite3.Row | None:
+    """The stored account type of one address, or None if it is not stored."""
+    return db.execute(
+        """SELECT account_type, checked_at FROM address
+           WHERE chain_id = ? AND address = ?""",
+        (chain_id, address.lower()),
+    ).fetchone()
+
+
+def active_labels_in(db, chain_id: int, category: str) -> sqlite3.Cursor:
+    """Active claims in one category, oldest first.
+
+    Returns the cursor, not a list, so a large export is read row by row.
+    """
+    return db.execute(
+        """SELECT a.address, l.category_code AS category, l.confidence,
+                  s.name AS source, l.source_ref, l.note,
+                  first.started_at AS first_seen,
+                  last.started_at AS last_seen,
+                  a.account_type
+           FROM label l
+           JOIN address a ON a.id = l.address_id
+           JOIN source s ON s.id = l.source_id
+           JOIN import_run first ON first.id = l.first_run_id
+           JOIN import_run last ON last.id = l.last_run_id
+           WHERE l.category_code = ? AND l.withdrawn_run_id IS NULL
+             AND a.chain_id = ?
+           ORDER BY l.id""",
+        (category, chain_id),
+    )
+
+
+def recent_runs(db, limit: int) -> list[sqlite3.Row]:
+    """The latest import runs, newest first."""
+    return db.execute(
+        """SELECT r.id, s.name AS source, r.started_at, r.finished_at, r.status,
+                  r.added, r.unchanged, r.withdrawn, r.rejected, r.error
+           FROM import_run r
+           JOIN source s ON s.id = r.source_id
+           ORDER BY r.id DESC
+           LIMIT ?""",
+        (limit,),
     ).fetchall()
