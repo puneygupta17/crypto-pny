@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ name }} · crypto&amp;CRYPTO{% endblock %}
+{% block crumbs %}<p class="crumbs"><a href="/addresses">Addresses</a> / {{ name|capitalize }}</p>{% endblock %}
+{% block heading %}{{ name|capitalize }} addresses{% endblock %}
+{% block lead %}<p class="lead">Every active claim in this category.</p>{% endblock %}
+{% block actions %}<a class="button quiet" href="/addresses?category={{ name }}">Search and filter</a><a class="button quiet" href="/category/{{ name }}.csv">Download all as CSV</a>{% endblock %}
 {% block content %}
-<h1>{{ name|capitalize }} addresses</h1>
-<p class="lead"><a href="/category/{{ name }}.csv">Download all as CSV</a> · <a href="/addresses?category={{ name }}">Search and filter</a></p>
 {% if rows %}
 <div class="scroll claims" tabindex="0" role="region" aria-label="Claims"><table>
   <tr><th>Address</th><th>Confidence</th><th>Source</th><th>Reference</th></tr>

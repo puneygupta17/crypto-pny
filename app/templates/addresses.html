@@ -1,28 +1,29 @@
 {% extends "base.html" %}
 {% macro choice(name, label, options) %}
-<select name="{{ name }}" aria-label="{{ label }}">
-  <option value="">Any {{ label }}</option>
+<label>{{ label|capitalize }}
+<select name="{{ name }}">
+  <option value="">Any</option>
   {% for option in options %}<option value="{{ option }}" {{ "selected" if filters[name] == option }}>{{ option|source if name == "source" else option|capitalize }}</option>{% endfor %}
-</select>
+</select></label>
 {% endmacro %}
 {% block title %}Addresses · crypto&amp;CRYPTO{% endblock %}
+{% block heading %}Addresses{% endblock %}
+{% block lead %}<p class="lead">Every active claim, one per row.</p>{% endblock %}
+{% block actions %}{% if rows %}<a class="button quiet" href="{{ url_for('addresses_csv', **chosen) }}">Download as CSV</a>{% endif %}{% endblock %}
 {% block content %}
-<h1>Addresses</h1>
-<p class="lead">Every active claim, one per row.</p>
 <form class="filters" action="/addresses" method="get">
-  <input name="q" type="search" value="{{ filters.q }}" maxlength="200" placeholder="Search by address, reference or note" aria-label="Search" spellcheck="false" autocomplete="off">
+  <label>Search
+  <input name="q" type="search" value="{{ filters.q }}" maxlength="200" placeholder="Address, reference or note" spellcheck="false" autocomplete="off"></label>
   {{ choice("category", "category", categories) }}
   {{ choice("source", "source", sources) }}
   {{ choice("confidence", "confidence", confidences) }}
   {{ choice("account_type", "account type", account_types) }}
-  <button>Filter</button>
-  <a href="/addresses">Clear</a>
+  <div class="actions"><button>Apply</button><a class="button quiet" href="/addresses">Clear</a></div>
 </form>
 {% if error %}
 <div class="box error">{{ error }}</div>
 {% elif rows %}
-<p class="muted">{{ "{:,}".format(total) }} matching claim{{ "" if total == 1 else "s" }}.
-  <a href="{{ url_for('addresses_csv', **chosen) }}">Download as CSV</a></p>
+<p class="muted">{{ "{:,}".format(total) }} matching claim{{ "" if total == 1 else "s" }}</p>
 <div class="scroll claims" tabindex="0" role="region" aria-label="Claims"><table>
   <tr><th>Address</th><th>Category</th><th>Confidence</th><th>Source</th><th>Reference</th><th>Account type</th></tr>
   {% for row in rows %}

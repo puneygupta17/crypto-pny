@@ -1,40 +1,44 @@
 {% extends "base.html" %}
+{% block band %}
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>What is this address?</h1>
+    <p class="lead">Check an Ethereum address against sanctions and scam lists, with the evidence behind every label.</p>
+    {% include "_search.html" %}
+  </div>
+  <dl class="figures">
+    {% for label, value in [
+      ("Addresses with a claim", o.addresses),
+      ("Active claims", o.claims),
+      ("In more than one category", o.several_categories),
+      ("Account type checked", o.checked),
+    ] %}
+    <div><dt>{{ label }}</dt><dd>{{ "{:,}".format(value) }}</dd></div>
+    {% endfor %}
+  </dl>
+</div></section>
+{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1 data-parallax>What is this address?</h1>
-  <p class="lead">{% if o.addresses %}Search {{ "{:,}".format(o.addresses) }} labelled Ethereum addresses, with the evidence behind every one.{% else %}Look up an Ethereum address, with the evidence behind every label.{% endif %}</p>
-  {% include "_search.html" %}
-  <div class="sky" aria-hidden="true"><canvas data-sky></canvas><canvas data-curl></canvas></div>
-</section>
-
-<div class="tiles">
-  {% for label, value in [
-    ("Addresses with a claim", o.addresses),
-    ("Active claims", o.claims),
-    ("In more than one category", o.several_categories),
-    ("Account type checked", o.checked),
-  ] %}
-  <div class="tile"><span>{{ label }}</span><strong>{{ "{:,}".format(value) }}</strong></div>
-  {% endfor %}
-</div>
-
 {% if not o.runs %}
-<div class="box unknown">Nothing collected yet. <a href="/runs">Import a source</a> or <a href="/add">add addresses</a>.</div>
+<div class="box unknown first">Nothing collected yet. <a href="/runs">Import a source</a> or <a href="/add">add addresses</a>.</div>
 {% endif %}
 
+<div class="halves">
+<section>
 <div class="section-head"><h2>Claims by category</h2><a href="/addresses">Browse all</a></div>
 {% set most = o.categories|map(attribute="claims")|max %}
 <ul class="bars">
   {% for c in o.categories %}
   <li><a href="/category/{{ c['code'] }}" title="{{ c['code'] }}: {{ '{:,}'.format(c['claims']) }} active claims">
     <span>{{ c['code'] }}</span>
-    <span class="track">{% if c['claims'] %}<svg aria-hidden="true"><rect width="{{ (100 * c['claims'] / most)|round(2) }}%" height="12" rx="6"/></svg>{% endif %}</span>
+    <span class="track">{% if c['claims'] %}<svg aria-hidden="true"><rect width="{{ (100 * c['claims'] / most)|round(2) }}%" height="8"/></svg>{% endif %}</span>
     <span class="count">{{ "{:,}".format(c['claims']) }}</span>
   </a></li>
   {% endfor %}
 </ul>
-
+</section>
 {% if o.sources %}
+<section>
 <div class="section-head"><h2>Sources</h2><a href="/sources">About the sources</a></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
   <tr><th>Source</th><th class="count">Active claims</th><th>Last success (UTC)</th><th>Latest run</th></tr>
@@ -43,7 +47,9 @@
     <td class="when">{{ s['last_success']|when or "never" }}</td><td>{% if s['last_status'] %}<span class="status {{ s['last_status'] }}">{{ s['last_status'] }}</span>{% else %}none{% endif %}</td></tr>
   {% endfor %}
 </table></div>
+</section>
 {% endif %}
+</div>
 
 {% if o.runs %}
 <div class="section-head"><h2>Latest activity</h2><a href="/runs">See all runs</a></div>

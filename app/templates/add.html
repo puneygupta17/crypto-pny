@@ -1,12 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Add addresses · crypto&amp;CRYPTO{% endblock %}
+{% block heading %}Add addresses{% endblock %}
+{% block lead %}<p class="lead">Make one claim about one or many addresses.</p>{% endblock %}
 {% block content %}
-<div class="narrow">
-<div class="center">
-<h1>Add addresses</h1>
-<p class="lead">Make one claim about one or many addresses.</p>
+<div class="split">
+<div>
 <div class="switch"><a href="/add" aria-current="true">Type or paste</a><a href="/upload">CSV file</a></div>
-</div>
 {% if error %}<div class="box error" role="alert">{{ error }}</div>{% endif %}
 {% if report %}
   <div class="box {{ '' if report.status == 'succeeded' else 'error' }}">
@@ -33,5 +32,22 @@
   <input id="note" name="note" value="{{ form['note'] }}">
   <button>Save</button>
 </form>
+</div>
+<aside class="aside">
+  <h2>Categories, riskiest first</h2>
+  <dl class="defs">
+    <dt>Sanctioned</dt><dd>A government sanctions list names this address.</dd>
+    <dt>Scam</dt><dd>Reported for phishing, theft or fraud.</dd>
+    <dt>Mixer</dt><dd>Part of a service that hides where funds came from.</dd>
+    <dt>Exchange</dt><dd>Used by a trading platform.</dd>
+    <dt>Contract</dt><dd>A source describes it as a smart contract.</dd>
+  </dl>
+  <h2>Confidence</h2>
+  <dl class="defs">
+    <dt>High</dt><dd>An official or directly verified source.</dd>
+    <dt>Medium</dt><dd>Good evidence, but not official.</dd>
+    <dt>Low</dt><dd>A community report, or a list that may be out of date.</dd>
+  </dl>
+</aside>
 </div>
 {% endblock %}

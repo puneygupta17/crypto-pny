@@ -12,24 +12,56 @@
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<header class="site"><div>
-  <a class="name" href="/"><img src="/static/favicon.svg" width="40" height="40" alt="">
+<header class="site"><div class="wrap">
+  <a class="name" href="/"><img src="/static/favicon.svg" width="30" height="30" alt="">
     <span>crypto<i>&amp;</i><b>CRYPTO</b></span></a>
   <nav aria-label="Main">
     {% for path, text in [
       ("/", "Dashboard"), ("/addresses", "Addresses"), ("/sources", "Sources"),
-      ("/runs", "Import runs"), ("/detect", "Detect"),
+      ("/runs", "Import runs"), ("/detect", "Contract detection"),
     ] %}
     <a href="{{ path }}"{% if request.path == path or (path != "/" and request.path.startswith(path ~ "/")) or (path == "/addresses" and request.path.startswith("/category/")) %} aria-current="page"{% endif %}>{{ text }}</a>
     {% endfor %}
   </nav>
-  <a class="find" href="/lookup" aria-label="Look up an address"{% if request.path == "/lookup" %} aria-current="page"{% endif %}><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>
-  <a class="button new" href="/add">Add</a>
+  <div class="tools">
+    <a class="button quiet find" href="/lookup">Look up</a>
+    <a class="button" href="/add">Add addresses</a>
+  </div>
 </div></header>
 <main id="content">
+{% block band %}
+<div class="band"><div class="wrap">
+  {% block crumbs %}{% endblock %}
+  <div class="band-row">
+    <div><h1>{% block heading %}{% endblock %}</h1>{% block lead %}{% endblock %}</div>
+    <div class="actions">{% block actions %}{% endblock %}</div>
+  </div>
+</div></div>
+{% endblock %}
+<div class="wrap">
 {% for message in get_flashed_messages() %}<div class="box" role="status">{{ message }}</div>{% endfor %}
 {% block content %}{% endblock %}
+</div>
 </main>
-<footer class="site-footer">Labels are claims made by sources, not proven facts. Unknown does not mean safe. <a href="/about">About this tool</a></footer>
+<footer class="site-footer"><div class="wrap">
+  <div>
+    <a class="name" href="/"><span>crypto<i>&amp;</i><b>CRYPTO</b></span></a>
+    <p>Labels are claims made by sources, not proven facts. Unknown does not mean safe.</p>
+  </div>
+  <div><h2>Research</h2><ul>
+    <li><a href="/lookup">Look up an address</a></li>
+    <li><a href="/addresses">Browse addresses</a></li>
+    <li><a href="/detect">Contract detection</a></li>
+  </ul></div>
+  <div><h2>Data</h2><ul>
+    <li><a href="/sources">Sources</a></li>
+    <li><a href="/runs">Import runs</a></li>
+    <li><a href="/add">Add addresses</a></li>
+    <li><a href="/upload">Upload a CSV</a></li>
+  </ul></div>
+  <div><h2>Help</h2><ul>
+    <li><a href="/about">About this tool</a></li>
+  </ul></div>
+</div></footer>
 </body>
 </html>

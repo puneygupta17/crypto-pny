@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Lookup · crypto&amp;CRYPTO{% endblock %}
 {% macro claim_card(claim, address) %}
-<article class="box claim{{ ' old' if claim['withdrawn_at'] }}">
-  <header class="card-head">
+<article class="claim{{ ' old' if claim['withdrawn_at'] }}">
+  <header>
     <span class="tag {{ claim['category'] }}">{{ claim['category'] }}</span>
     <strong>{{ claim['source']|source }}</strong>
     <span class="muted">{{ claim['confidence']|capitalize }} confidence</span>
@@ -23,13 +23,11 @@
   {% endif %}
 </article>
 {% endmacro %}
+{% block heading %}{{ "Lookup result" if found else "Look up an address" }}{% endblock %}
+{% block lead %}<p class="lead">{{ "What each source says about this address, riskiest first." if found else "See what each source says about it, riskiest first." }}</p>{% endblock %}
 {% block content %}
-<div class="center">
-<h1>{{ "Lookup result" if found else "Look up an address" }}</h1>
-{% if not found %}<p class="lead">See what each source says about it, riskiest first.</p>{% endif %}
-</div>
-{% include "_search.html" %}
 {% if error %}<div class="box error" role="alert">{{ error }}</div>{% endif %}
+{% include "_search.html" %}
 {% if found %}
   {% if found.active %}
   <div class="verdict {{ found.active[0]['category'] }}">
@@ -42,22 +40,26 @@
     <p>{% if found.withdrawn %}No active claims: every claim has been withdrawn.{% else %}No claims found in the sources imported so far.{% endif %}</p>
   </div>
   {% endif %}
-  <div class="subject">
-    <canvas class="texture" data-texture="{{ found.address }}" aria-hidden="true"></canvas>
-    <small class="texture-note">This pattern is drawn from the address. It says nothing about risk.</small>
-    <code>{{ found.address }}</code>
-    <p class="muted">Account type: {% if found.account_type %}{{ descriptions.get(found.account_type, found.account_type) }}, checked {{ found.checked_at|when }} UTC{% else %}not checked{% endif %}</p>
-    <p><a href="/add?address={{ found.address }}">Add a claim about this address</a></p>
+  <div class="split">
+  <div>
+    <h2>Evidence</h2>
+    {% for claim in found.active %}{{ claim_card(claim, found.address) }}{% else %}<p>No source currently makes a claim about this address.</p>{% endfor %}
+    {% if found.withdrawn %}
+    <section class="history">
+      <h2>Withdrawn claims, kept as history</h2>
+      {% for claim in found.withdrawn %}{{ claim_card(claim, found.address) }}{% endfor %}
+    </section>
+    {% endif %}
   </div>
-  {% if found.active %}
-  <h2>Evidence</h2>
-  {% for claim in found.active %}{{ claim_card(claim, found.address) }}{% endfor %}
-  {% endif %}
-  {% if found.withdrawn %}
-  <section class="history">
-    <h2>Withdrawn claims, kept as history</h2>
-    {% for claim in found.withdrawn %}{{ claim_card(claim, found.address) }}{% endfor %}
-  </section>
-  {% endif %}
+  <aside class="aside">
+    <h2>Address details</h2>
+    <dl class="facts over">
+      <dt>Address</dt><dd><code>{{ found.address }}</code></dd>
+      <dt>Chain</dt><dd>Ethereum</dd>
+      <dt>Account type</dt><dd>{% if found.account_type %}{{ descriptions.get(found.account_type, found.account_type) }}, checked {{ found.checked_at|when }} UTC{% else %}Not checked{% endif %}</dd>
+    </dl>
+    <a class="button quiet" href="/add?address={{ found.address }}">Add a claim</a>
+  </aside>
+  </div>
 {% endif %}
 {% endblock %}

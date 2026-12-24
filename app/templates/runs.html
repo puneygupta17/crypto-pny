@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Import runs · crypto&amp;CRYPTO{% endblock %}
+{% block heading %}Import runs{% endblock %}
+{% block lead %}<p class="lead">Download the latest list from a source. The page waits until it finishes.</p>{% endblock %}
 {% block content %}
-<h1>Import runs</h1>
-<p class="lead">Download the latest list from a source. The page waits until it finishes.</p>
-<div class="grid small">
+<h2>Available sources</h2>
+<div class="scroll"><table class="middle">
 {% for name in sources %}
-<form class="box card-head" action="/import" method="post" data-wait="Importing {{ name|source }}">
+<tr><td>{{ name|source }}</td><td><form action="/import" method="post" data-wait="Importing {{ name|source }}">
   <input type="hidden" name="token" value="{{ form_token() }}">
   <input type="hidden" name="source" value="{{ name }}">
-  <h3>{{ name|source }}</h3>
   <button class="quiet" aria-label="Import {{ name|source }}">Import</button>
-</form>
+</form></td></tr>
 {% endfor %}
-</div>
+</table></div>
 <h2>History</h2>
 {% if runs %}
 <div class="scroll" tabindex="0" role="region" aria-label="Import runs"><table>

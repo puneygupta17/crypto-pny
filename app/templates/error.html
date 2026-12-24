@@ -1,9 +1,5 @@
 {% extends "base.html" %}
 {% block title %}{{ heading }} · crypto&amp;CRYPTO{% endblock %}
-{% block content %}
-<div class="center narrow">
-<h1 data-parallax>{{ heading }}</h1>
-<p class="lead">{{ message }}</p>
-<p><a class="button" href="/">Back to the dashboard</a></p>
-</div>
-{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
+{% block lead %}<p class="lead">{{ message }}</p>{% endblock %}
+{% block content %}<p><a class="button" href="/">Back to the dashboard</a></p>{% endblock %}

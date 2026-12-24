@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Contract detection · crypto&amp;CRYPTO{% endblock %}
+{% block heading %}Contract detection{% endblock %}
+{% block lead %}<p class="lead">Asks an Ethereum node whether each address has code, which shows if it is a contract.</p>{% endblock %}
 {% block content %}
-<div>
-<h1>Contract detection</h1>
-<p class="lead">Asks an Ethereum node whether each address has code, which shows if it is a contract.</p>
+<div class="prose">
 <div class="box unknown"><strong>The node's operator sees every address you check.</strong></div>
 {% if error %}<div class="box error">{{ error }}</div>{% endif %}
 {% if report %}

@@ -1,12 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Upload a CSV · crypto&amp;CRYPTO{% endblock %}
+{% block heading %}Add addresses{% endblock %}
+{% block lead %}<p class="lead">Upload many claims at once. Rows missing from the file are never withdrawn.</p>{% endblock %}
 {% block content %}
-<div class="narrow">
-<div class="center">
-<h1>Add addresses</h1>
-<p class="lead">Upload many claims at once. Rows missing from the file are never withdrawn.</p>
+<div class="split">
+<div>
 <div class="switch"><a href="/add">Type or paste</a><a href="/upload" aria-current="true">CSV file</a></div>
-</div>
 {% if error %}<div class="box error">{{ error }}</div>{% endif %}
 {% if report %}
 <div class="box {{ '' if report.status == 'succeeded' else 'error' }}">
@@ -31,13 +30,18 @@
   <input id="file" type="file" name="file" accept=".csv,text/csv" required>
   <button>Upload</button>
 </form>
-<h2>Columns</h2>
-<p><code>{{ columns|join(",") }}</code> (<a href="/upload/template.csv">download an empty template</a>)</p>
-<ul>
-  <li>category: {{ categories|join(", ") }}</li>
-  <li>confidence: {{ confidences|join(", ") }}; medium if blank</li>
-  <li>source_ref: where you learned this; required</li>
-  <li>note: optional</li>
-</ul>
+</div>
+<aside class="aside">
+  <h2>Columns, in this order</h2>
+  <p><code>{{ columns|join(", ") }}</code></p>
+  <dl class="defs">
+    <dt>address</dt><dd>Required.</dd>
+    <dt>category</dt><dd>Required: {{ categories|join(", ") }}.</dd>
+    <dt>confidence</dt><dd>{{ confidences|join(", ")|capitalize }}. Medium if blank.</dd>
+    <dt>source_ref</dt><dd>Required: where you learned this.</dd>
+    <dt>note</dt><dd>Optional.</dd>
+  </dl>
+  <p><a href="/upload/template.csv">Download an empty template</a></p>
+</aside>
 </div>
 {% endblock %}
