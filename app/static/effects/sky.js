@@ -1,5 +1,5 @@
 // Dashboard background: domain warping (the mist) and god rays (the light).
-import { isDark, shader, stage } from "./stage.js";
+import { shader, stage } from "./stage.js";
 
 const SOURCE = `
 uniform vec2 size;
@@ -54,7 +54,7 @@ export function sky() {
     lean += (target - lean) * Math.min(1, step * 2);
     paint.set("size", canvas.width, canvas.height);
     paint.set("time", time + 20);
-    paint.set("dark", isDark() ? 1 : 0);
+    paint.set("dark", 1); // the panel is navy in both colour schemes
     paint.set("lean", lean);
     paint.draw();
   }, { density: 0.5 });

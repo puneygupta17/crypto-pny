@@ -1,5 +1,14 @@
-// The only script on the site: a waiting message for forms that take a while.
-// Every page works without it.
-import { waitingMessage } from "./loader.js";
+// Starts each visual effect on the pages that have a place for it.
+// The site works without any of this: scripts only add decoration.
+import { curlNoise } from "./curl.js";
+import { asciiLoader } from "./loader.js";
+import { sky } from "./sky.js";
+import { textures } from "./texture.js";
 
-waitingMessage();
+for (const start of [sky, curlNoise, textures, asciiLoader]) {
+  try {
+    start();
+  } catch (error) {
+    console.warn(`Effect "${start.name}" is off:`, error); // one failing effect does not stop the others
+  }
+}

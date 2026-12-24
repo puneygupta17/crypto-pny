@@ -1,5 +1,5 @@
 // Curl noise: particles that swirl like smoke and flow around the search box.
-import { calm, isDark, stage } from "./stage.js";
+import { calm, stage } from "./stage.js";
 
 const TRAIL = 36;          // positions remembered per particle
 const SAMPLE = 1 / 25;     // seconds between them, so every screen gets the same length
@@ -80,9 +80,9 @@ export function curlNoise() {
     pen.setTransform(density, 0, 0, density, 0, 0);
     pen.clearRect(0, 0, width, height);
     pen.lineWidth = 1.1;
-    pen.strokeStyle = isDark() ? "#7cc4ff" : "#0066cc";
+    pen.strokeStyle = "#9cc3f5"; // the panel is navy in both colour schemes
     for (let part = 0; part < FADE_STEPS; part++) { // the tail is faint, the head is clear
-      pen.globalAlpha = ((part + 1) / FADE_STEPS) * (isDark() ? 0.42 : 0.3);
+      pen.globalAlpha = ((part + 1) / FADE_STEPS) * 0.32;
       pen.beginPath();
       for (const { trail } of particles) {
         const points = trail.length / 2;

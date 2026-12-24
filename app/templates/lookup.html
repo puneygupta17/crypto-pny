@@ -53,6 +53,8 @@
   </div>
   <aside class="aside">
     <h2>Address details</h2>
+    <canvas class="texture" data-texture="{{ found.address }}" aria-hidden="true"></canvas>
+    <small class="texture-note">This pattern is drawn from the address. It says nothing about risk.</small>
     <dl class="facts over">
       <dt>Address</dt><dd><code>{{ found.address }}</code></dd>
       <dt>Chain</dt><dd>Ethereum</dd>

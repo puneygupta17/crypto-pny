@@ -8,6 +8,7 @@
 {% for info, stored in sources %}
 <article class="source">
   <div>
+    <canvas class="texture" data-texture="{{ info.name }}" aria-hidden="true"></canvas>
     <h3>{{ info.name|source }}</h3>
     {% if stored and stored['last_status'] %}<span class="status {{ stored['last_status'] }}">{{ stored['last_status'] }}</span>{% endif %}
     {% if stored %}<p class="total">{{ "{:,}".format(stored['claims']) }}</p><small>active claims</small>{% endif %}
