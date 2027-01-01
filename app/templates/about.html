@@ -31,5 +31,19 @@
   <li>Only Ethereum is covered. The same address on another chain may be used differently.</li>
   <li>It does not identify private people.</li>
 </ul>
+
+<h2>Sources and licences</h2>
+<ul>
+  <li>OFAC Specially Designated Nationals list: a US government work.</li>
+  <li><a href="https://github.com/MyEtherWallet/ethereum-lists" rel="noreferrer">MyEtherWallet ethereum-lists</a>: MIT licence.</li>
+  <li><a href="https://github.com/scamsniffer/scam-database" rel="noreferrer">Scam Sniffer scam-database</a>:
+    <a href="https://www.gnu.org/licenses/gpl-3.0.html" rel="noreferrer">GPL-3.0</a>. This applies to its entries in CSV downloads too.</li>
+</ul>
+
+<h2>Disputing a listing</h2>
+<p>A listing repeats what a source said. It is not a finding by this site.
+{% if contact %}If you think one is wrong, contact
+{% if contact.startswith("https://") %}<a href="{{ contact }}" rel="noreferrer">{{ contact }}</a>.{% else %}{{ contact }}.{% endif %}
+{% else %}If you think one is wrong, raise it with the source named in the claim.{% endif %}</p>
 </div>
 {% endblock %}

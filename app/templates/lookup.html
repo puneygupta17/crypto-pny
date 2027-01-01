@@ -14,7 +14,7 @@
     <dt>First seen</dt><dd>{{ claim['first_seen']|when }} UTC</dd>
     <dt>Last seen</dt><dd>{{ claim['last_seen']|when }} UTC</dd>
   </dl>
-  {% if claim['source'] == 'website' and not claim['withdrawn_at'] %}
+  {% if not public and claim['source'] == 'website' and not claim['withdrawn_at'] %}
   <form action="/withdraw/{{ claim['id'] }}" method="post">
     <input type="hidden" name="token" value="{{ form_token() }}">
     <input type="hidden" name="address" value="{{ address }}">
@@ -60,7 +60,7 @@
       <dt>Chain</dt><dd>Ethereum</dd>
       <dt>Account type</dt><dd>{% if found.account_type %}{{ descriptions.get(found.account_type, found.account_type) }}, checked {{ found.checked_at|when }} UTC{% else %}Not checked{% endif %}</dd>
     </dl>
-    <a class="button quiet" href="/add?address={{ found.address }}">Add a claim</a>
+    {% if not public %}<a class="button quiet" href="/add?address={{ found.address }}">Add a claim</a>{% endif %}
   </aside>
   </div>
 {% endif %}

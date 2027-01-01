@@ -3,6 +3,7 @@
 This file sets the app up; the pages are in routes.py.
 """
 
+import os
 import secrets
 from datetime import datetime
 from pathlib import Path
@@ -29,7 +30,7 @@ ERRORS = {
     400: ("Request not accepted", "Something in the request was not valid. Go back and try again."),
     404: ("Page not found", "There is nothing at this address on the site."),
     413: ("Too much data", "The form or file is too large. Split it into smaller parts."),
-    500: ("Something went wrong", "The error is shown in the Terminal window running the site."),
+    500: ("Something went wrong", "The site could not show this page. Try again later."),
 }
 
 
@@ -42,12 +43,20 @@ SOURCE_NAMES = {  # what people read; the stored names stay short and fixed
 }
 
 
+# The only pages a public site serves. A new page is closed until it is listed.
+PUBLIC_PAGES = frozenset({
+    "static", "home", "about", "look_up", "category", "download", "addresses",
+    "addresses_csv", "source_list", "runs", "run_detail",
+})
+
+
 def readable_time(stored: str | None) -> str:
     """'2026-12-23 16:30:13' as '23 Dec 2026, 16:30', or '' if there is none."""
     return f"{datetime.fromisoformat(stored):%d %b %Y, %H:%M}" if stored else ""
 
 
-def create_app(database: str | Path, sources=DOWNLOADED) -> Flask:
+def create_app(database: str | Path, sources=DOWNLOADED, *, public=False) -> Flask:
+    """`public` makes a read-only site for strangers; otherwise it is your own."""
     app = Flask(__name__)
     snapshots = Path(database).parent / "snapshots"
     app.secret_key = secrets.token_hex()  # new each start; signs the session cookie
@@ -56,6 +65,8 @@ def create_app(database: str | Path, sources=DOWNLOADED) -> Flask:
     # Refuse other host names, so another website cannot reach this one by
     # pointing its own name at your Mac (DNS rebinding).
     app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost"]
+    if host := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):  # set by Render
+        app.config["TRUSTED_HOSTS"].append(host)
 
     app.add_template_filter(readable_time, "when")
     app.add_template_filter(lambda name: SOURCE_NAMES.get(name, name), "source")
@@ -85,6 +96,13 @@ def create_app(database: str | Path, sources=DOWNLOADED) -> Flask:
         if "db" in g:
             g.db.close()
 
+    @app.before_request
+    def refuse_changes_when_public():
+        # Registered before the form check, so a refused page does nothing at all.
+        if public and request.endpoint is not None:
+            if request.method not in ("GET", "HEAD") or request.endpoint not in PUBLIC_PAGES:
+                abort(404)
+
     def form_token() -> str:
         if "token" not in session:
             session["token"] = secrets.token_hex()
@@ -101,7 +119,10 @@ def create_app(database: str | Path, sources=DOWNLOADED) -> Flask:
 
     @app.context_processor
     def shared():
-        return {"categories": CATEGORIES, "form_token": form_token}
+        return {
+            "categories": CATEGORIES, "form_token": form_token, "public": public,
+            "contact": os.environ.get("ADDRINTEL_CONTACT", "").strip(),
+        }
 
     routes.add_routes(app, db, sources, snapshots)
     browse.add_routes(app, db)

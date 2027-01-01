@@ -22,7 +22,7 @@
 {% endblock %}
 {% block content %}
 {% if not o.runs %}
-<div class="box unknown first">Nothing collected yet. <a href="/runs">Import a source</a> or <a href="/add">add addresses</a>.</div>
+<div class="box unknown first">Nothing collected yet.{% if not public %} <a href="/runs">Import a source</a> or <a href="/add">add addresses</a>.{% endif %}</div>
 {% endif %}
 
 <div class="halves">

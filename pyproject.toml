@@ -13,6 +13,7 @@ addrintel = "addrintel.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest"]
+web = ["gunicorn"]  # the production server, used on Render
 
 [tool.setuptools.packages.find]
 include = ["addrintel*", "app*"]

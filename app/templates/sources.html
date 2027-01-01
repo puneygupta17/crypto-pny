@@ -2,7 +2,7 @@
 {% block title %}Sources · crypto&amp;CRYPTO{% endblock %}
 {% block heading %}Sources{% endblock %}
 {% block lead %}<p class="lead">Every claim comes from one of these. How far to trust it depends on who made it and how old it is.</p>{% endblock %}
-{% block actions %}<a class="button quiet" href="/runs">Run an import</a>{% endblock %}
+{% block actions %}{% if not public %}<a class="button quiet" href="/runs">Run an import</a>{% endif %}{% endblock %}
 {% block content %}
 <div>
 {% for info, stored in sources %}

@@ -19,13 +19,13 @@
     {% for path, text in [
       ("/", "Dashboard"), ("/addresses", "Addresses"), ("/sources", "Sources"),
       ("/runs", "Import runs"), ("/detect", "Contract detection"),
-    ] %}
+    ] if not (public and path == "/detect") %}
     <a href="{{ path }}"{% if request.path == path or (path != "/" and request.path.startswith(path ~ "/")) or (path == "/addresses" and request.path.startswith("/category/")) %} aria-current="page"{% endif %}>{{ text }}</a>
     {% endfor %}
   </nav>
   <div class="tools">
     <a class="button quiet find" href="/lookup">Look up</a>
-    <a class="button" href="/add">Add addresses</a>
+    {% if not public %}<a class="button" href="/add">Add addresses</a>{% endif %}
   </div>
 </div></header>
 <main id="content">
@@ -51,13 +51,15 @@
   <div><h2>Research</h2><ul>
     <li><a href="/lookup">Look up an address</a></li>
     <li><a href="/addresses">Browse addresses</a></li>
-    <li><a href="/detect">Contract detection</a></li>
+    {% if not public %}<li><a href="/detect">Contract detection</a></li>{% endif %}
   </ul></div>
   <div><h2>Data</h2><ul>
     <li><a href="/sources">Sources</a></li>
     <li><a href="/runs">Import runs</a></li>
+    {% if not public %}
     <li><a href="/add">Add addresses</a></li>
     <li><a href="/upload">Upload a CSV</a></li>
+    {% endif %}
   </ul></div>
   <div><h2>Help</h2><ul>
     <li><a href="/about">About this tool</a></li>

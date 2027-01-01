@@ -43,7 +43,7 @@
 </p>
 {% else %}
 <div class="box unknown">
-  {% if chosen %}No active claims match.{% else %}No active claims yet. <a href="/runs">Import a source</a> or <a href="/add">add addresses</a>.{% endif %}
+  {% if chosen %}No active claims match.{% else %}No active claims yet.{% if not public %} <a href="/runs">Import a source</a> or <a href="/add">add addresses</a>.{% endif %}{% endif %}
   <strong>Unknown does not mean safe.</strong>
 </div>
 {% endif %}

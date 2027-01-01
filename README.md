@@ -31,6 +31,17 @@ Your own verified claims can also go in data/manual.csv (columns: address, categ
 source_ref, note). Categories: sanctioned, scam, mixer, exchange, contract.
 A sample is in tests/fixtures/manual_sample.csv.
 
+## Public website (Render)
+The public site is read-only. Changes are made on your Mac; nothing there is uploaded.
+
+1. Push the repository to GitHub.
+2. In Render: New, then Blueprint, then choose the repository (it reads render.yaml).
+3. Enter ADDRINTEL_CONTACT when asked: an email or https link for disputes.
+
+To refresh the data, choose Manual Deploy in Render. Each deploy builds a new
+database, so the public site's first-seen dates and withdrawn history start again.
+The free service sleeps after 15 idle minutes; the next visit takes about a minute.
+
 ## Sources
 - ofac_sdn: US government list, high confidence, not exhaustive.
 - mew_darklist: MIT licence, last changed 2020, low confidence.

@@ -1,0 +1,18 @@
+# Render reads this file. Free plan: the disk resets to what the build produced,
+# so the database is built here and the public site only reads it.
+services:
+  - type: web
+    name: crypto-pny
+    runtime: python
+    plan: free
+    # If any source fails, the build fails and the previous version stays live.
+    # A site silently missing the sanctions list would be worse than an old one.
+    buildCommand: >-
+      pip install -e ".[web]" &&
+      addrintel import ofac_sdn &&
+      addrintel import mew_darklist &&
+      addrintel import scamsniffer
+    startCommand: gunicorn app.wsgi:app --bind 0.0.0.0:$PORT --preload --workers 2
+    envVars:
+      - key: ADDRINTEL_CONTACT  # shown on the About page for disputes
+        sync: false
