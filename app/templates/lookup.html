@@ -24,10 +24,10 @@
 </article>
 {% endmacro %}
 {% block heading %}{{ "Lookup result" if found else "Look up an address" }}{% endblock %}
-{% block lead %}<p class="lead">{{ "What each source says about this address, riskiest first." if found else "See what each source says about it, riskiest first." }}</p>{% endblock %}
+{% block lead %}{% if not found %}<p class="lead">See what each source says about it, riskiest first.</p>{% endif %}{% endblock %}
+{% block below %}{% include "_search.html" %}{% endblock %}
 {% block content %}
 {% if error %}<div class="box error" role="alert">{{ error }}</div>{% endif %}
-{% include "_search.html" %}
 {% if found %}
   {% if found.active %}
   <div class="verdict {{ found.active[0]['category'] }}">
@@ -44,9 +44,12 @@
     <span class="tag {{ found.active[0]['category'] if found.active else '' }}">{{ found.active[0]['category'] if found.active else 'unknown' }}</span>
     <code>{{ found.address[:8] }}&hellip;{{ found.address[-6:] }}</code>
     <div class="actions">
-      <button type="button" class="quiet" data-copy="{{ found.address }}" hidden>Copy address</button>
+      <button type="button" class="quiet" data-copy="{{ found.address }}" hidden>
+        <span class="swap" aria-hidden="true">
+          <svg viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></svg>
+          <svg viewBox="0 0 20 20"><path d="m4 10.5 4 4 8-9"/></svg>
+        </span><span aria-live="polite">Copy address</span></button>
       {% if not public %}<a class="button quiet" href="/add?address={{ found.address }}">Add a claim</a>{% endif %}
-      <a class="button quiet" href="#address">Look up another</a>
     </div>
   </div>
   <div class="split">

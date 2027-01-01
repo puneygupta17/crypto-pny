@@ -63,6 +63,9 @@ def create_app(database: str | Path, sources=DOWNLOADED, *, public=False) -> Fla
     app.secret_key = secrets.token_hex()  # new each start; signs the session cookie
     app.config["SESSION_COOKIE_SAMESITE"] = "Strict"
     app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST
+    # Reuse styles and scripts for a minute. Checking them again on every page makes
+    # Chrome skip the page transition. After an edit, wait a minute or hard-reload.
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 60
     # Refuse other host names, so another website cannot reach this one by
     # pointing its own name at your Mac (DNS rebinding).
     app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost"]

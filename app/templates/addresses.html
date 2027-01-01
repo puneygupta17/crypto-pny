@@ -12,14 +12,24 @@
 {% block actions %}{% if rows %}<a class="button quiet" href="{{ url_for('addresses_csv', **chosen) }}">Download as CSV</a>{% endif %}{% endblock %}
 {% block content %}
 <form class="filters" action="/addresses" method="get">
-  <label>Search
-  <input name="q" type="search" value="{{ filters.q }}" maxlength="200" placeholder="Address, reference or note" spellcheck="false" autocomplete="off"></label>
+  {% set active = chosen|reject("equalto", "q")|list|length %}
+  <div class="find-row">
+    <label>Search
+    <input name="q" type="search" value="{{ filters.q }}" maxlength="200" placeholder="Address, reference or note" spellcheck="false" autocomplete="off"></label>
+    <button>Apply</button>
+    <button type="button" class="quiet" popovertarget="filters" hidden>Filters{% if active %} ({{ active }}){% endif %}</button>
+    {% if chosen %}<a class="button quiet" href="/addresses">Clear</a>{% endif %}
+  </div>
+  <div class="sheet" id="filters" role="group" aria-label="Filters">
+  <div class="sheet-head"><h2>Filters</h2><button type="button" class="quiet" popovertarget="filters" popovertargetaction="hide">Close</button></div>
   {{ choice("category", "category", categories) }}
   {{ choice("source", "source", sources) }}
   {{ choice("confidence", "confidence", confidences) }}
   {{ choice("account_type", "account type", account_types) }}
-  <div class="actions"><button>Apply</button><a class="button quiet" href="/addresses">Clear</a></div>
+  <button class="sheet-end">Show results</button>
+  </div>
 </form>
+<script type="module" src="/static/sheet.js"></script>
 {% if error %}
 <div class="box error">{{ error }}</div>
 {% elif rows %}

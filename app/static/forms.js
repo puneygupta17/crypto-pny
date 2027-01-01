@@ -115,13 +115,21 @@ if (panel && others.length) {
 // Copy button in the action bar.
 const copy = document.querySelector("[data-copy]");
 if (copy && navigator.clipboard) {
+  let reset;
   copy.hidden = false;
   copy.addEventListener("click", async () => {
+    const label = copy.querySelector("[aria-live]");
+    clearTimeout(reset);
     try {
       await navigator.clipboard.writeText(copy.dataset.copy);
-      copy.textContent = "Copied";
+      label.textContent = "Copied";
+      copy.classList.add("done");
     } catch {
-      copy.textContent = "Copy failed";
+      label.textContent = "Copy failed";
     }
+    reset = setTimeout(() => {
+      label.textContent = "Copy address";
+      copy.classList.remove("done");
+    }, 2000);
   });
 }

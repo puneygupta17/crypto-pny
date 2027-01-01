@@ -2,10 +2,11 @@
 // The site works without any of this: scripts only add decoration.
 import { curlNoise } from "./curl.js";
 import { asciiLoader } from "./loader.js";
+import { rollingNumbers } from "./numbers.js";
 import { sky } from "./sky.js";
 import { textures } from "./texture.js";
 
-for (const start of [sky, curlNoise, textures, asciiLoader]) {
+for (const start of [sky, curlNoise, textures, asciiLoader, rollingNumbers]) {
   try {
     start();
   } catch (error) {

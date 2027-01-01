@@ -127,3 +127,7 @@ def test_suggest_offers_stored_addresses(client):
     assert client.get("/suggest?q=0x11").json == [ADDRESS]
     assert client.get("/suggest?q=0x").json == []
     assert client.get("/suggest?q=alert").json == []
+
+
+def test_styles_are_reused_between_pages(client):
+    assert client.get("/static/style.css").cache_control.max_age == 60

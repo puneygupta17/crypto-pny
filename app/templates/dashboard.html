@@ -15,7 +15,7 @@
       ("In more than one category", o.several_categories),
       ("Account type checked", o.checked),
     ] %}
-    <div><dt>{{ label }}</dt><dd>{{ "{:,}".format(value) }}</dd></div>
+    <div><dt>{{ label }}</dt><dd data-roll="{{ label }}">{{ "{:,}".format(value) }}</dd></div>
     {% endfor %}
   </dl>
 </div></section>
