@@ -2,7 +2,7 @@
 # so the database is built here and the public site only reads it.
 services:
   - type: web
-    name: crypto-pny
+    name: crypto-and-crypto
     runtime: python
     plan: free
     # If any source fails, the build fails and the previous version stays live.
