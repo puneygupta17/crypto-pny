@@ -21,6 +21,7 @@ MAX_REQUEST = 5 * 1024 * 1024  # bytes, including an uploaded file
 # still refused, so text from a source can never run as a script.
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+    "connect-src 'self'; "
     "form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",  # addresses you look up stay out of other sites' logs
@@ -46,7 +47,7 @@ SOURCE_NAMES = {  # what people read; the stored names stay short and fixed
 # The only pages a public site serves. A new page is closed until it is listed.
 PUBLIC_PAGES = frozenset({
     "static", "home", "about", "look_up", "category", "download", "addresses",
-    "addresses_csv", "source_list", "runs", "run_detail",
+    "addresses_csv", "suggest", "source_list", "runs", "run_detail",
 })
 
 

@@ -7,6 +7,23 @@ from eth_utils import keccak
 # "0x" followed by exactly 40 hex characters (20 bytes).
 _SHAPE = re.compile(r"0x[0-9a-fA-F]{40}")
 
+# An address inside longer text, but not the start of a longer hex string.
+_INSIDE = re.compile(r"0[xX]([0-9a-fA-F]{40})(?![0-9a-fA-F])")
+_BARE = re.compile(r"[0-9a-fA-F]{40}")
+
+
+def tidy_address(text: str) -> str:
+    """Forgive how an address was pasted: quotes, punctuation, no "0x", a link.
+
+    Only the wrapping changes, never the 40 characters, so the checksum still
+    catches typos. Text holding two different addresses is left alone.
+    """
+    text = text.strip().strip("\"'`<>()[]{}.,;:").strip()
+    if _BARE.fullmatch(text):
+        return "0x" + text
+    found = set(_INSIDE.findall(text))
+    return "0x" + found.pop() if len(found) == 1 else text
+
 
 def check_address(address: str) -> str:
     """Return 'invalid', 'no_checksum', 'valid' or 'bad_checksum' (EIP-55)."""

@@ -110,3 +110,20 @@ def test_dashboard_counts_active_claims_only(client, tmp_path):
 def test_dashboard_works_when_empty(tmp_path):
     page = create_app(tmp_path / "new.db").test_client().get("/")
     assert page.status_code == 200 and "Nothing collected yet" in page.text
+
+
+def test_lookup_forgives_how_an_address_was_pasted(client):
+    for pasted in (f" '{ADDRESS}', ", ADDRESS[2:], f"https://etherscan.io/address/{ADDRESS}#code"):
+        page = client.get("/lookup", query_string={"address": pasted}).text
+        assert "Highest risk: scam" in page, pasted
+
+
+def test_a_longer_hash_is_not_cut_down_to_an_address(client):
+    response = client.get("/lookup", query_string={"address": ADDRESS + "1" * 24})
+    assert response.status_code == 400
+
+
+def test_suggest_offers_stored_addresses(client):
+    assert client.get("/suggest?q=0x11").json == [ADDRESS]
+    assert client.get("/suggest?q=0x").json == []
+    assert client.get("/suggest?q=alert").json == []

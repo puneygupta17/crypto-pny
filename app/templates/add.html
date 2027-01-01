@@ -16,7 +16,8 @@
 <form class="stack" action="/add" method="post">
   <input type="hidden" name="token" value="{{ form_token() }}">
   <label for="addresses">Addresses, one per line</label>
-  <textarea id="addresses" name="addresses" rows="6" spellcheck="false" required>{{ form['addresses'] }}</textarea>
+  <textarea id="addresses" name="addresses" rows="6" spellcheck="false" required aria-describedby="addresses-hint">{{ form['addresses'] }}</textarea>
+  <p class="hint" id="addresses-hint" aria-live="polite"></p>
   <label for="category">Category</label>
   <select id="category" name="category" required>
     <option value="">Choose one</option>

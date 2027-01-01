@@ -40,6 +40,15 @@
     <p>{% if found.withdrawn %}No active claims: every claim has been withdrawn.{% else %}No claims found in the sources imported so far.{% endif %}</p>
   </div>
   {% endif %}
+  <div class="actionbar" data-viewed="{{ found.address }}">
+    <span class="tag {{ found.active[0]['category'] if found.active else '' }}">{{ found.active[0]['category'] if found.active else 'unknown' }}</span>
+    <code>{{ found.address[:8] }}&hellip;{{ found.address[-6:] }}</code>
+    <div class="actions">
+      <button type="button" class="quiet" data-copy="{{ found.address }}" hidden>Copy address</button>
+      {% if not public %}<a class="button quiet" href="/add?address={{ found.address }}">Add a claim</a>{% endif %}
+      <a class="button quiet" href="#address">Look up another</a>
+    </div>
+  </div>
   <div class="split">
   <div>
     <h2>Evidence</h2>
@@ -60,7 +69,6 @@
       <dt>Chain</dt><dd>Ethereum</dd>
       <dt>Account type</dt><dd>{% if found.account_type %}{{ descriptions.get(found.account_type, found.account_type) }}, checked {{ found.checked_at|when }} UTC{% else %}Not checked{% endif %}</dd>
     </dl>
-    {% if not public %}<a class="button quiet" href="/add?address={{ found.address }}">Add a claim</a>{% endif %}
   </aside>
   </div>
 {% endif %}

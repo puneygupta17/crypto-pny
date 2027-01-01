@@ -6,6 +6,7 @@ from itertools import islice
 from flask import abort, flash, redirect, render_template, request, url_for
 
 from addrintel.domain.account import DESCRIPTIONS
+from addrintel.domain.address import tidy_address
 from addrintel.domain.claim import CATEGORIES, CONFIDENCES
 from addrintel.services import collect
 from addrintel.services.dashboard import overview
@@ -30,7 +31,7 @@ def add_routes(app, db, sources, snapshots) -> None:
 
     @app.get("/lookup")
     def look_up():
-        address = request.args.get("address", "").strip()
+        address = tidy_address(request.args.get("address", ""))
         found = error = None
         if address:
             try:

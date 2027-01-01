@@ -2,7 +2,14 @@
 <form class="search" action="/lookup" method="get" role="search">
   <label for="address">Ethereum address</label>
   <div>
-    <input id="address" name="address" value="{{ address }}" placeholder="0x..." spellcheck="false" autocomplete="off" autocapitalize="off" required>
+    <input id="address" name="address" value="{{ address }}" placeholder="0x..." spellcheck="false" autocomplete="off" autocapitalize="off" list="suggestions" aria-describedby="address-hint" {{ "autofocus" if not address }} required>
+    <datalist id="suggestions"></datalist>
     <button>Look up</button>
   </div>
+  <p class="hint" id="address-hint" aria-live="polite"></p>
 </form>
+<div class="recent" data-recent hidden>
+  <span>Recently viewed</span>
+  <ul></ul>
+  <button type="button" class="quiet">Clear</button>
+</div>

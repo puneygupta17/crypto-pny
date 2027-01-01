@@ -36,6 +36,10 @@ def add_routes(app, db) -> None:
             account_types=DESCRIPTIONS,
         ), 400 if error else 200
 
+    @app.get("/suggest")
+    def suggest():
+        return browse.suggest(db(), request.args.get("q", "")[:42])
+
     @app.get("/addresses.csv")
     def addresses_csv():
         try:

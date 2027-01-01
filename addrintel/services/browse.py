@@ -1,9 +1,10 @@
 """Search and filter the active claims."""
 
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 from addrintel.domain.account import DESCRIPTIONS
+from addrintel.domain.address import check_address, tidy_address
 from addrintel.domain.claim import CATEGORIES, CONFIDENCES
 from addrintel.services.ingest import ETHEREUM
 from addrintel.storage import repository as repo
@@ -33,6 +34,10 @@ def make_filters(db, values) -> Filters:
     filters = Filters(**{name: values.get(name, "").strip() for name in asdict(Filters())})
     if len(filters.q) > MAX_TEXT or "\0" in filters.q:
         raise ValueError(f"search for at most {MAX_TEXT} ordinary characters")
+    # A pasted address is tidied. Links are left alone: references contain them.
+    tidied = tidy_address(filters.q)
+    if "/" not in filters.q and check_address(tidied) != "invalid":
+        filters = replace(filters, q=tidied)
     allowed = {
         "category": CATEGORIES,
         "confidence": CONFIDENCES,
@@ -55,6 +60,16 @@ def search(db, filters: Filters, *, limit: int = -1, offset: int = 0):
     return repo.find_claims(
         db, ETHEREUM, limit=limit, offset=offset, **_conditions(filters)
     )
+
+
+def suggest(db, text: str, limit: int = 8) -> list[str]:
+    """Stored addresses that start with `text`, for autocomplete."""
+    text = text.strip().lower()
+    if len(text) < 4 or not looks_like_address(text):
+        return []  # too short to narrow anything down
+    # An address can have several claims, so read extra rows and drop repeats.
+    rows = search(db, Filters(q=text), limit=limit * 10)
+    return list(dict.fromkeys(row["address"] for row in rows))[:limit]
 
 
 def looks_like_address(text: str) -> bool:
